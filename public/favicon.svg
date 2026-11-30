@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Small-size Full Stop Pulse: larger core and a single soft ring so it reads at 16–32px -->
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF6321" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FF6321" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#000"/>
+  <circle cx="324" cy="324" r="210" fill="url(#glow)"/>
+  <circle cx="324" cy="324" r="150" fill="none" stroke="#FF6321" stroke-opacity="0.55" stroke-width="20"/>
+  <circle cx="324" cy="324" r="96" fill="#FF6321"/>
+</svg>

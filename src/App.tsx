@@ -670,14 +670,14 @@ const ProjectCard = ({ title, category, image, tags, onClick, index }: { title: 
         </div>
       </div>
     </div>
-    <div className="flex justify-between items-start">
+    <div className="flex justify-between items-start gap-4">
       <div>
         <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-[0.2em] mb-2">{category}</p>
         <h3 className="text-2xl font-heading font-light text-black dark:text-white group-hover:text-zinc-600 dark:group-hover:text-zinc-300 transition-colors">{title}</h3>
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         {tags.map(tag => (
-          <span key={tag} className="px-2 py-1 rounded bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 text-[9px] font-mono text-zinc-500 uppercase">{tag}</span>
+          <span key={tag} className="px-2 py-1 rounded bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 text-[9px] font-mono text-zinc-500 uppercase whitespace-nowrap">{tag}</span>
         ))}
       </div>
     </div>
@@ -878,9 +878,6 @@ const Work = ({ onProjectClick }: { onProjectClick: (_p: Project) => void }) => 
             <p className="text-zinc-500 text-lg leading-relaxed">
               A curated selection of work showcasing Enterprise SaaS products, scalable design systems, branding and strategic product thinking.
             </p>
-          </div>
-          <div className="flex items-center gap-4">
-            <p className="text-xs text-zinc-400 dark:text-zinc-500 font-mono uppercase tracking-widest">Trusted by 50+ teams</p>
           </div>
         </motion.div>
         

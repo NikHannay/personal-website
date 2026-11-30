@@ -7,7 +7,7 @@
  * Nik Hannay - Portfolio 
  * Entry Point
  */
-import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useSpring } from "motion/react";
+import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useSpring, useReducedMotion } from "motion/react";
 import { 
   ArrowRight, 
   Cpu, 
@@ -25,7 +25,7 @@ import {
   ChevronRight,
   Quote
 } from "lucide-react";
-import { useRef, useState, useEffect, createContext, useContext } from "react";
+import { Fragment, useRef, useState, useEffect, createContext, useContext } from "react";
 
 import { MeshGradient } from "@paper-design/shaders-react";
 import { LiquidMetalButton } from "./components/LiquidMetalButton";
@@ -274,9 +274,35 @@ const ThemeSwatches = () => {
   );
 };
 
+// Character rise behind a mask on first load (after charlie.xyz):
+// each glyph springs up from below its own clip box, staggered 0.04s.
+const revealChar = {
+  hidden: { y: "110%" },
+  visible: { y: 0, transition: { type: "spring" as const, damping: 12, stiffness: 100 } },
+};
+
+const RevealText = ({ text }: { text: string }) => (
+  <>
+    {text.split(" ").map((word, wi) => (
+      <Fragment key={wi}>
+        {wi > 0 && " "}
+        <span className="inline-block whitespace-nowrap">
+          {[...word].map((char, ci) => (
+            // Padding with matching negative margin keeps descenders and italic overhang inside the mask
+            <span key={ci} className="inline-block overflow-hidden pb-[0.15em] -mb-[0.15em] pr-[0.12em] -mr-[0.12em]">
+              <motion.span className="inline-block" variants={revealChar}>{char}</motion.span>
+            </span>
+          ))}
+        </span>
+      </Fragment>
+    ))}
+  </>
+);
+
 const Hero = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
+  const reduceMotion = useReducedMotion();
   
   const isTouch = useRef(
     typeof window !== 'undefined' && window.matchMedia("(hover: none)").matches
@@ -389,10 +415,16 @@ const Hero = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-heading font-light tracking-tight text-black dark:text-white mb-10 leading-[0.9] text-balance">
-            Systems Thinker. <br />
-            <span className="text-accent italic">Design Leader.</span>
-          </h1>
+          <motion.h1
+            aria-label="Systems Thinker. Design Leader."
+            initial={reduceMotion ? false : "hidden"}
+            animate="visible"
+            variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.04, delayChildren: 0.4 } } }}
+            className="text-5xl md:text-7xl lg:text-8xl font-heading font-light tracking-tight text-black dark:text-white mb-10 leading-[0.9] text-balance"
+          >
+            <span aria-hidden="true" className="block"><RevealText text="Systems Thinker." /></span>
+            <span aria-hidden="true" className="block text-accent italic"><RevealText text="Design Leader." /></span>
+          </motion.h1>
           
           <p className="text-xl text-zinc-600 dark:text-zinc-400 max-w-3xl mx-auto mb-14 leading-relaxed tracking-[-0.25px] font-light">
             I operate at the intersection of <span className="text-black dark:text-white font-normal">product, systems, and AI</span>. Helping companies move faster, scale smarter and turn complexity into competitive advantage.

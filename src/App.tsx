@@ -359,21 +359,38 @@ const Hero = () => {
   const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
 
   useEffect(() => {
-    if (isTouch.current) return;
+    const section = containerRef.current;
 
-    const handleMouseMove = (e: MouseEvent) => {
+    // Touch screens have no hover, so rest the effect in view until a finger moves it
+    if (isTouch.current && section) {
+      mouseX.set(section.clientWidth * 0.75);
+      mouseY.set(section.clientHeight * 0.22);
+    }
+
+    const moveTo = (clientX: number, clientY: number) => {
       if (!containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
-      mouseX.set(e.clientX - rect.left);
-      mouseY.set(e.clientY - rect.top);
+      mouseX.set(clientX - rect.left);
+      mouseY.set(clientY - rect.top);
+    };
+    const handleMouseMove = (e: MouseEvent) => moveTo(e.clientX, e.clientY);
+    const handleTouch = (e: TouchEvent) => {
+      const touch = e.touches[0];
+      if (touch) moveTo(touch.clientX, touch.clientY);
     };
 
     window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
+    window.addEventListener("touchstart", handleTouch, { passive: true });
+    window.addEventListener("touchmove", handleTouch, { passive: true });
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("touchstart", handleTouch);
+      window.removeEventListener("touchmove", handleTouch);
+    };
   }, [mouseX, mouseY]);
 
   useEffect(() => {
-    if (isTouch.current || reduceMotion) return;
+    if (reduceMotion) return;
 
     let step = 0;
     let timer: ReturnType<typeof setTimeout>;
@@ -406,7 +423,7 @@ const Hero = () => {
       <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden">
         {/* The main glow */}
         <motion.div 
-          className="absolute w-[600px] h-[600px] rounded-full hidden md:block"
+          className="absolute w-[600px] h-[600px] rounded-full"
           style={{ 
             x: springX, 
             y: springY,
@@ -420,7 +437,7 @@ const Hero = () => {
 
         {/* Ripple Rings */}
         <AnimatePresence>
-        {!isTouch.current && cursorMode === "pulse" && [0, 1, 2].map((i) => (
+        {cursorMode === "pulse" && [0, 1, 2].map((i) => (
           <motion.div
             key={i}
             exit={{ opacity: 0, transition: { duration: 0.3 } }}

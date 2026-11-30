@@ -8,23 +8,24 @@
  * Entry Point
  */
 import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useSpring, useReducedMotion } from "motion/react";
-import { 
-  ArrowRight, 
-  Cpu, 
-  Layers, 
-  Layout, 
-  Linkedin, 
-  Sparkles,
-  Zap,
-  Globe,
-  Menu,
-  X,
-  Sun,
-  Moon,
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Building07,
   ChevronLeft,
   ChevronRight,
-  Quote
-} from "lucide-react";
+  HeartHand,
+  LayersThree01,
+  LayoutAlt01,
+  Menu01,
+  Moon01,
+  PenTool02,
+  Stars01,
+  Sun,
+  XClose
+} from "@untitledui/icons";
+// Untitled UI has no brand logos or quote mark, so these stay on Lucide
+import { Linkedin, Quote } from "lucide-react";
 import { Fragment, useRef, useState, useEffect, createContext, useContext } from "react";
 
 import { MeshGradient } from "@paper-design/shaders-react";
@@ -139,11 +140,11 @@ const Navbar = () => {
               animate={{ x: theme === 'dark' ? 24 : 4 }}
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
             >
-              {theme === 'dark' ? <Moon className="w-2.5 h-2.5 text-black" /> : <Sun className="w-2.5 h-2.5 text-white" />}
+              {theme === 'dark' ? <Moon01 className="w-2.5 h-2.5 text-black" /> : <Sun className="w-2.5 h-2.5 text-white" />}
             </motion.div>
             <div className="flex justify-between items-center w-full px-2 opacity-40 group-hover:opacity-60 transition-opacity">
               <Sun className="w-2.5 h-2.5 text-black dark:text-white" />
-              <Moon className="w-2.5 h-2.5 text-black dark:text-white" />
+              <Moon01 className="w-2.5 h-2.5 text-black dark:text-white" />
             </div>
           </button>
 
@@ -157,7 +158,7 @@ const Navbar = () => {
               animate={{ x: theme === 'dark' ? 22 : 4 }}
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
             >
-              {theme === 'dark' ? <Moon className="w-2 h-2 text-black" /> : <Sun className="w-2 h-2 text-white" />}
+              {theme === 'dark' ? <Moon01 className="w-2 h-2 text-black" /> : <Sun className="w-2 h-2 text-white" />}
             </motion.div>
           </button>
 
@@ -168,7 +169,7 @@ const Navbar = () => {
             aria-expanded={menuOpen}
             aria-controls="site-menu"
           >
-            {menuOpen ? <X /> : <Menu />}
+            {menuOpen ? <XClose /> : <Menu01 />}
           </button>
         </div>
       </div>
@@ -299,10 +300,45 @@ const RevealText = ({ text }: { text: string }) => (
   </>
 );
 
+type CursorMode = "pulse" | "wave" | "thinking";
+
+// Pulse most of the time, with an occasional FigJam-style wave and a Claude-style "thinking" beat
+const CURSOR_SEQUENCE: [CursorMode, number][] = [
+  ["pulse", 6000],
+  ["wave", 2400],
+  ["pulse", 6000],
+  ["thinking", 3200],
+];
+
+// Starburst in the spirit of Claude's thinking indicator, drawn in the site accent
+const ThinkingSpark = () => (
+  <motion.svg
+    viewBox="-12 -12 24 24"
+    className="w-7 h-7 text-accent"
+    animate={{ rotate: 360, scale: [1, 0.8, 1] }}
+    transition={{ rotate: { duration: 6, repeat: Infinity, ease: "linear" }, scale: { duration: 1.2, repeat: Infinity, ease: "easeInOut" } }}
+  >
+    {Array.from({ length: 12 }, (_, i) => (
+      <line
+        key={i}
+        x1="0"
+        y1={-3}
+        x2="0"
+        y2={i % 2 ? -8 : -11}
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        transform={`rotate(${i * 30})`}
+      />
+    ))}
+  </motion.svg>
+);
+
 const Hero = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
   const reduceMotion = useReducedMotion();
+  const [cursorMode, setCursorMode] = useState<CursorMode>("pulse");
   
   const isTouch = useRef(
     typeof window !== 'undefined' && window.matchMedia("(hover: none)").matches
@@ -336,6 +372,21 @@ const Hero = () => {
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, [mouseX, mouseY]);
 
+  useEffect(() => {
+    if (isTouch.current || reduceMotion) return;
+
+    let step = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const advance = () => {
+      const [mode, duration] = CURSOR_SEQUENCE[step % CURSOR_SEQUENCE.length];
+      setCursorMode(mode);
+      step += 1;
+      timer = setTimeout(advance, duration);
+    };
+    advance();
+    return () => clearTimeout(timer);
+  }, [reduceMotion]);
+
   return (
     <motion.section 
       ref={containerRef} 
@@ -368,9 +419,11 @@ const Hero = () => {
         />
 
         {/* Ripple Rings */}
-        {!isTouch.current && [0, 1, 2].map((i) => (
+        <AnimatePresence>
+        {!isTouch.current && cursorMode === "pulse" && [0, 1, 2].map((i) => (
           <motion.div
             key={i}
+            exit={{ opacity: 0, transition: { duration: 0.3 } }}
             className="absolute rounded-full border border-accent/30 dark:border-accent/40"
             style={{
               x: springX,
@@ -393,17 +446,68 @@ const Hero = () => {
             }}
           />
         ))}
+        </AnimatePresence>
 
-        {/* Cursor Core */}
-        <motion.div 
-          className="absolute w-2 h-2 rounded-full bg-accent shadow-[0_0_15px_color-mix(in_srgb,var(--color-accent)_80%,transparent)]"
-          style={{ 
-            x: springX, 
-            y: springY,
-            left: -4,
-            top: -4,
-          }}
-        />
+        {/* Cursor Core: pulse dot, FigJam wave, or Claude thinking */}
+        <AnimatePresence mode="wait">
+          {cursorMode === "pulse" && (
+            <motion.div 
+              key="pulse"
+              initial={{ opacity: 0, scale: 0 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0 }}
+              className="absolute w-2 h-2 rounded-full bg-accent shadow-[0_0_15px_color-mix(in_srgb,var(--color-accent)_80%,transparent)]"
+              style={{ 
+                x: springX, 
+                y: springY,
+                left: -4,
+                top: -4,
+              }}
+            />
+          )}
+          {cursorMode === "wave" && (
+            <motion.div
+              key="wave"
+              initial={{ opacity: 0, scale: 0.4 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.4 }}
+              transition={{ type: "spring", stiffness: 400, damping: 20 }}
+              className="absolute"
+              style={{ x: springX, y: springY, left: 0, top: 0, translateX: "-50%", translateY: "-50%" }}
+            >
+              <motion.span
+                role="img"
+                aria-label="Waving hand"
+                className="block text-[32px] leading-none select-none"
+                style={{ transformOrigin: "70% 70%" }}
+                animate={{ rotate: [0, 14, -8, 14, -4, 10, 0] }}
+                transition={{ duration: 1.1, repeat: 1, ease: "easeInOut" }}
+              >
+                👋
+              </motion.span>
+            </motion.div>
+          )}
+          {cursorMode === "thinking" && (
+            <motion.div
+              key="thinking"
+              initial={{ opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.6 }}
+              transition={{ type: "spring", stiffness: 400, damping: 24 }}
+              className="absolute flex items-center gap-2"
+              style={{ x: springX, y: springY, left: -14, top: -14 }}
+            >
+              <ThinkingSpark />
+              <motion.span
+                className="text-sm font-medium bg-[linear-gradient(90deg,var(--color-zinc-400)_0%,var(--color-zinc-800)_50%,var(--color-zinc-400)_100%)] dark:bg-[linear-gradient(90deg,var(--color-zinc-500)_0%,var(--color-zinc-100)_50%,var(--color-zinc-500)_100%)] bg-[length:200%_100%] bg-clip-text text-transparent"
+                animate={{ backgroundPosition: ["100% 0%", "-100% 0%"] }}
+                transition={{ duration: 1.6, repeat: Infinity, ease: "linear" }}
+              >
+                Thinking
+              </motion.span>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       <motion.div 
@@ -527,25 +631,25 @@ const FeatureSection = () => {
 
   const features = [
     {
-      icon: Layout,
+      icon: LayoutAlt01,
       title: "Strategic Design",
       description: "Bridging the gap between high-level business objectives and granular user needs. I build roadmaps that design teams can actually execute.",
       color: "text-blue-600 dark:text-blue-400"
     },
     {
-      icon: Cpu,
+      icon: Stars01,
       title: "AI & Future Tech",
       description: "Integrating LLMs and generative AI into product workflows. Moving beyond chatbots to proactive, agentic interfaces.",
       color: "text-emerald-600 dark:text-emerald-400"
     },
     {
-      icon: Layers,
+      icon: LayersThree01,
       title: "Design Systems",
       description: "Architecting scalable systems that serve as the single source of truth for both designers and developers. Focus on tokens and automation.",
       color: "text-purple-600 dark:text-purple-400"
     },
     {
-      icon: Zap,
+      icon: PenTool02,
       title: "Product Craft",
       description: "Obsessive focus on the details. Motion, micro-interactions, and visual polish that separate good products from great ones.",
       color: "text-orange-600 dark:text-orange-400"
@@ -666,7 +770,7 @@ const ProjectCard = ({ title, category, image, tags, onClick, index }: { title: 
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 ease-in-out" />
       <div className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-all duration-700 ease-[0.16, 1, 0.3, 1] translate-y-2 group-hover:translate-y-0 scale-90 group-hover:scale-100">
         <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-2xl backdrop-blur-sm">
-          <ArrowRight className="w-5 h-5 text-black -rotate-45" />
+          <ArrowUpRight className="w-5 h-5 text-black" />
         </div>
       </div>
     </div>
@@ -951,7 +1055,7 @@ const Experience = () => {
             <div className="p-8 rounded-3xl bg-black/[0.02] dark:bg-white/[0.02] border border-black/5 dark:border-white/5">
               <h4 className="text-black dark:text-white font-heading font-light text-lg mb-6 flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/20 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <HeartHand className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 </div>
                 Core Values
               </h4>
@@ -974,7 +1078,7 @@ const Experience = () => {
             <div className="p-8 rounded-3xl bg-black/[0.02] dark:bg-white/[0.02] border border-black/5 dark:border-white/5">
               <h4 className="text-black dark:text-white font-heading font-light text-lg mb-6 flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-indigo-500/10 dark:bg-indigo-500/20 flex items-center justify-center">
-                  <Globe className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                  <Building07 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 </div>
                 Industries
               </h4>
@@ -1202,7 +1306,7 @@ const ProjectModal = ({ project, onClose }: { project: Project | null, onClose: 
             className="absolute top-6 right-6 z-20 px-4 py-2 rounded-full bg-white dark:bg-zinc-900 shadow-xl border border-black/10 dark:border-white/10 flex items-center gap-2 hover:scale-105 transition-all group"
           >
             <span className="text-[10px] font-mono font-medium tracking-widest uppercase text-zinc-500 dark:text-zinc-400">Close</span>
-            <X className="w-4 h-4 text-black dark:text-white group-hover:rotate-90 transition-transform duration-300" />
+            <XClose className="w-4 h-4 text-black dark:text-white group-hover:rotate-90 transition-transform duration-300" />
           </button>
           
           <div className="aspect-[21/9] w-full overflow-hidden">

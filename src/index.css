@@ -3,17 +3,105 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-serif: "Cormorant Garamond", serif;
-  --color-accent: #FF6321;
+  --font-heading: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Accent follows the theme swatches (data-accent on <html>) and light/dark mode.
+   Each slot keeps one hue: neon on black, deepened for AA on white. */
+@theme inline {
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-tint: var(--accent-tint);
+  --color-theme-1: var(--theme-1);
+  --color-theme-1-hover: var(--theme-1-hover);
+  --color-theme-2: var(--theme-2);
+  --color-theme-2-hover: var(--theme-2-hover);
+  --color-theme-3: var(--theme-3);
+  --color-theme-3-hover: var(--theme-3-hover);
+  --color-theme-4: var(--theme-4);
+  --color-theme-4-hover: var(--theme-4-hover);
 }
 
 @layer base {
   :root {
     color-scheme: light dark;
+
+    /* On white, the same hues deepened until text clears WCAG AA (4.5:1); hover goes darker */
+    --theme-1: #667E00;
+    --theme-1-hover: #4E6000;
+    --theme-2: #008282;
+    --theme-2-hover: #006363;
+    --theme-3: #DC009E;
+    --theme-3-hover: #AA007B;
+    --theme-4: #FF6321; /* the live site orange, kept as-is (2.98:1 on white) */
+    --theme-4-hover: #D23F00;
+
+    /* Filled hovers: deep shade with a white label (7:1+) */
+    --theme-1-fill: #4E6000;
+    --theme-2-fill: #006363;
+    --theme-3-fill: #AA007B;
+    --theme-4-fill: #A33100;
+    --accent-contrast: #FFFFFF;
+
+    --theme-1-tint: #EDFFB3;
+    --theme-2-tint: #B3FFFF;
+    --theme-3-tint: #FFC2EE;
+    --theme-4-tint: #FFD2B2;
+
+    /* Default is the live site orange (circle 4) */
+    --accent: var(--theme-4);
+    --accent-hover: var(--theme-4-hover);
+    --accent-fill: var(--theme-4-fill);
+    --accent-tint: var(--theme-4-tint);
+
+    /* Swatch circles pair each colour with the page background */
+    --swatch-base: var(--color-white);
   }
-  
+
+  /* On black, neon at Nike Volt-level brightness (volt, cyan, pink, orange): text clears WCAG AA (4.5:1), hover goes darker */
   html.dark {
     color-scheme: dark;
+
+    --theme-1: #CEFF00;
+    --theme-1-hover: #B0DA00;
+    --theme-2: #00FFFF;
+    --theme-2-hover: #00DADA;
+    --theme-3: #FF5FD2;
+    --theme-3-hover: #F800B2;
+    --theme-4: #FF6321; /* the live site orange */
+    --theme-4-hover: #F54900;
+
+    /* Too bright for white labels, so fills use the hover shade with a black label (5.6:1+) */
+    --theme-1-fill: var(--theme-1-hover);
+    --theme-2-fill: var(--theme-2-hover);
+    --theme-3-fill: var(--theme-3-hover);
+    --theme-4-fill: var(--theme-4-hover);
+    --accent-contrast: #000000;
+    --swatch-base: var(--color-black);
+
+  }
+
+  :root[data-accent="one"] {
+    --accent: var(--theme-1);
+    --accent-hover: var(--theme-1-hover);
+    --accent-fill: var(--theme-1-fill);
+    --accent-tint: var(--theme-1-tint);
+  }
+
+  :root[data-accent="two"] {
+    --accent: var(--theme-2);
+    --accent-hover: var(--theme-2-hover);
+    --accent-fill: var(--theme-2-fill);
+    --accent-tint: var(--theme-2-tint);
+  }
+
+  :root[data-accent="three"] {
+    --accent: var(--theme-3);
+    --accent-hover: var(--theme-3-hover);
+    --accent-fill: var(--theme-3-fill);
+    --accent-tint: var(--theme-3-tint);
   }
   
   html {
@@ -40,7 +128,7 @@
 
 /* Cheap animated stand-in for the WebGL button border on touch / low-power devices */
 .liquid-fallback {
-  background: linear-gradient(120deg, #FF6321 0%, #FFD2B2 25%, #FF6321 50%, #FFD2B2 75%, #FF6321 100%);
+  background: linear-gradient(120deg, var(--accent) 0%, var(--accent-tint) 25%, var(--accent) 50%, var(--accent-tint) 75%, var(--accent) 100%);
   background-size: 300% 100%;
 }
 @media (prefers-reduced-motion: no-preference) {

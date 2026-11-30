@@ -1,6 +1,7 @@
 import { useState, useRef, ReactNode, useEffect } from "react";
 import { motion } from "motion/react";
 import { cn } from "../lib/utils";
+import { useAccent } from "../lib/accent";
 import { LiquidMetal } from "@paper-design/shaders-react";
 
 interface LiquidMetalButtonProps {
@@ -21,6 +22,7 @@ export const LiquidMetalButton = ({
   disabled = false
 }: LiquidMetalButtonProps) => {
   const [isHovered, setIsHovered] = useState(false);
+  const { colors } = useAccent();
   const containerRef = useRef<HTMLButtonElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   // Shaders only run on fine-pointer devices without reduced motion. Everything else gets a static gradient.
@@ -96,8 +98,8 @@ export const LiquidMetalButton = ({
           <LiquidMetal
             width={dimensions.width}
             height={dimensions.height}
-            colorBack="#FF6321" // Orange tinge
-            colorTint="#FFD2B2" // Lighter orange shine
+            colorBack={colors.accent} // Accent tinge
+            colorTint={colors.tint} // Lighter accent shine
             repetition={4}
             softness={0.2}
             shiftRed={0.5}

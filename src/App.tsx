@@ -29,6 +29,7 @@ import { useRef, useState, useEffect, createContext, useContext } from "react";
 
 import { MeshGradient } from "@paper-design/shaders-react";
 import { LiquidMetalButton } from "./components/LiquidMetalButton";
+import { ACCENTS, AccentContext, DEFAULT_ACCENT_COLORS, isAccent, readAccentColors, useAccent, type Accent, type AccentColors } from "./lib/accent";
 
 // --- Theme Context ---
 const ThemeContext = createContext<{ theme: string; toggleTheme: () => void }>({
@@ -107,7 +108,7 @@ const LazyVideo = ({ src, poster }: { src: string; poster?: string }) => {
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
@@ -125,10 +126,12 @@ const Navbar = () => {
           </span>
         </a>
         
-        <div className="hidden md:flex items-center gap-8">
+        <div className="flex items-center gap-2 md:gap-4">
+          <ThemeSwatches />
+
           <button 
             onClick={toggleTheme}
-            className="relative flex items-center w-11 h-6 rounded-full bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 transition-colors group overflow-hidden"
+            className="relative hidden md:flex items-center w-11 h-6 rounded-full bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 transition-colors group overflow-hidden"
             aria-label="Toggle theme"
           >
             <motion.div 
@@ -144,24 +147,9 @@ const Navbar = () => {
             </div>
           </button>
 
-          <a href="#work" className="text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors relative group">
-            Work
-            <span className="absolute -bottom-1 left-0 w-0 h-px bg-black dark:bg-white transition-all group-hover:w-full" />
-          </a>
-          <a href="#about" className="text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors relative group">
-            About
-            <span className="absolute -bottom-1 left-0 w-0 h-px bg-black dark:bg-white transition-all group-hover:w-full" />
-          </a>
-          
-          <a href="#contact" className="px-4 py-2 border border-accent text-accent rounded-full text-sm font-medium hover:bg-accent hover:text-white transition-all active:scale-95 shadow-lg shadow-accent/10">
-            Get in touch
-          </a>
-        </div>
-
-        <div className="flex items-center gap-4 md:hidden">
           <button 
             onClick={toggleTheme}
-            className="relative flex items-center w-10 h-5 rounded-full bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 transition-colors group overflow-hidden"
+            className="relative flex md:hidden items-center w-10 h-5 rounded-full bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 transition-colors group overflow-hidden"
             aria-label="Toggle theme"
           >
             <motion.div 
@@ -172,28 +160,35 @@ const Navbar = () => {
               {theme === 'dark' ? <Moon className="w-2 h-2 text-black" /> : <Sun className="w-2 h-2 text-white" />}
             </motion.div>
           </button>
+
           <button 
             className="text-black dark:text-white p-2"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
           >
-            {mobileMenuOpen ? <X /> : <Menu />}
+            {menuOpen ? <X /> : <Menu />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Menu (all breakpoints) */}
       <AnimatePresence>
-        {mobileMenuOpen && (
+        {menuOpen && (
           <motion.div 
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white dark:bg-black border-b border-black/5 dark:border-white/10 overflow-hidden"
+            id="site-menu"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 400, damping: 32 }}
+            className="absolute top-full inset-x-0 max-w-7xl mx-auto px-6 pt-2 flex md:justify-end origin-top-right"
           >
-            <div className="flex flex-col p-6 gap-6">
-              <a href="#work" onClick={() => setMobileMenuOpen(false)} className="text-lg font-medium text-zinc-500 dark:text-zinc-400">Work</a>
-              <a href="#about" onClick={() => setMobileMenuOpen(false)} className="text-lg font-medium text-zinc-500 dark:text-zinc-400">About</a>
-              <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="text-lg font-medium text-black dark:text-white">Contact</a>
+            {/* Liquid glass: frosted blur, soft top highlight, hairline outline */}
+            <div className="w-full md:w-64 flex flex-col p-2 rounded-3xl bg-gradient-to-b from-white/75 to-white/45 dark:from-white/12 dark:to-white/[0.04] backdrop-blur-2xl backdrop-saturate-150 border border-black/[0.06] dark:border-white/15 inset-shadow-[0_1px_0_rgb(255_255_255/0.7)] dark:inset-shadow-[0_1px_0_rgb(255_255_255/0.15)] shadow-2xl shadow-black/15 dark:shadow-black/60">
+              <a href="#work" onClick={() => setMenuOpen(false)} className="px-4 py-3 rounded-2xl text-lg font-medium text-zinc-500 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors">Work</a>
+              <a href="#about" onClick={() => setMenuOpen(false)} className="px-4 py-3 rounded-2xl text-lg font-medium text-zinc-500 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors">About</a>
+              <a href="#contact" onClick={() => setMenuOpen(false)} className="px-4 py-3 rounded-2xl text-lg font-medium text-black dark:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors">Contact</a>
             </div>
           </motion.div>
         )}
@@ -253,6 +248,28 @@ const BrandLogo = ({ name, domain, simpleSlug, className = "h-8", initialSrc }: 
           <div className="w-4 h-px bg-zinc-200 dark:bg-zinc-800 animate-pulse" />
         </div>
       )}
+    </div>
+  );
+};
+
+const ThemeSwatches = () => {
+  const { accent, setAccent } = useAccent();
+
+  return (
+    <div role="radiogroup" aria-label="Accent colour" className="flex items-center gap-0.5">
+      {ACCENTS.map(({ id, label, swatch }) => (
+        <button
+          key={id}
+          type="button"
+          role="radio"
+          aria-checked={accent === id}
+          aria-label={label}
+          onClick={() => setAccent(id)}
+          className={`group w-6 h-6 rounded-full border-[1.5px] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-400 ${accent === id ? 'border-black dark:border-white' : 'border-transparent'}`}
+        >
+          <span className={`w-4 h-4 rounded-full ring-1 ring-inset ring-black/15 dark:ring-white/25 inset-shadow-sm inset-shadow-black/25 ${swatch}`} />
+        </button>
+      ))}
     </div>
   );
 };
@@ -319,8 +336,8 @@ const Hero = () => {
             left: -300,
             top: -300,
             background: theme === 'dark' 
-              ? 'radial-gradient(circle, rgba(255, 99, 33, 0.3) 0%, transparent 70%)' 
-              : 'radial-gradient(circle, rgba(255, 99, 33, 0.2) 0%, transparent 70%)',
+              ? 'radial-gradient(circle, color-mix(in srgb, var(--color-accent) 30%, transparent) 0%, transparent 70%)' 
+              : 'radial-gradient(circle, color-mix(in srgb, var(--color-accent) 20%, transparent) 0%, transparent 70%)',
           }}
         />
 
@@ -353,7 +370,7 @@ const Hero = () => {
 
         {/* Cursor Core */}
         <motion.div 
-          className="absolute w-2 h-2 rounded-full bg-accent shadow-[0_0_15px_rgba(255,99,33,0.8)]"
+          className="absolute w-2 h-2 rounded-full bg-accent shadow-[0_0_15px_color-mix(in_srgb,var(--color-accent)_80%,transparent)]"
           style={{ 
             x: springX, 
             y: springY,
@@ -372,16 +389,12 @@ const Hero = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400 mb-10">
-            Design at enterprise scale
-          </div>
-          
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif font-light tracking-tight text-black dark:text-white mb-10 leading-[0.9] text-balance">
+          <h1 className="text-5xl md:text-7xl lg:text-8xl font-heading font-light tracking-tight text-black dark:text-white mb-10 leading-[0.9] text-balance">
             Systems Thinker. <br />
             <span className="text-accent italic">Design Leader.</span>
           </h1>
           
-          <p className="text-xl md:text-2xl text-zinc-600 dark:text-zinc-400 max-w-3xl mx-auto mb-14 leading-relaxed tracking-[-0.25px] font-light">
+          <p className="text-xl text-zinc-600 dark:text-zinc-400 max-w-3xl mx-auto mb-14 leading-relaxed tracking-[-0.25px] font-light">
             I operate at the intersection of <span className="text-black dark:text-white font-normal">product, systems, and AI</span>. Helping companies move faster, scale smarter and turn complexity into competitive advantage.
           </p>
           
@@ -390,15 +403,6 @@ const Hero = () => {
               Explore Projects
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </LiquidMetalButton>
-            <div className="flex items-center gap-4 text-zinc-400 dark:text-zinc-500 font-sans text-xs uppercase tracking-widest">
-              <span>Scroll to explore</span>
-              <div className="w-px h-8 bg-zinc-200 dark:bg-zinc-800" />
-              <div className="flex gap-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-zinc-300 dark:bg-zinc-700 animate-bounce" />
-                <div className="w-1.5 h-1.5 rounded-full bg-zinc-300 dark:bg-zinc-700 animate-bounce [animation-delay:0.2s]" />
-                <div className="w-1.5 h-1.5 rounded-full bg-zinc-300 dark:bg-zinc-700 animate-bounce [animation-delay:0.4s]" />
-              </div>
-            </div>
           </div>
 
           <motion.div
@@ -431,6 +435,7 @@ const Hero = () => {
 };
 
 const FeatureSection = () => {
+  const { colors: accentColors } = useAccent();
   const sectionRef = useRef(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
@@ -540,7 +545,7 @@ const FeatureSection = () => {
                 <MeshGradient
                   width={dimensions.width}
                   height={dimensions.height}
-                  colors={["#cccccc", "#000000", "#ff621f"]}
+                  colors={["#cccccc", "#000000", accentColors.accent]}
                   distortion={0.8}
                   swirl={0.1}
                   grainMixer={0}
@@ -571,7 +576,7 @@ const FeatureSection = () => {
                 >
                   <f.icon className={`w-6 h-6 ${f.color}`} />
                 </motion.div>
-                <h3 className="text-2xl font-serif font-normal text-black dark:text-white mb-4">{f.title}</h3>
+                <h3 className="text-2xl font-heading font-light text-black dark:text-white mb-4">{f.title}</h3>
                 <p className="text-zinc-500 text-sm leading-relaxed">{f.description}</p>
                 <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-black/5 dark:via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
               </motion.div>
@@ -636,7 +641,7 @@ const ProjectCard = ({ title, category, image, tags, onClick, index }: { title: 
     <div className="flex justify-between items-start">
       <div>
         <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-[0.2em] mb-2">{category}</p>
-        <h3 className="text-2xl font-serif font-normal text-black dark:text-white group-hover:text-zinc-600 dark:group-hover:text-zinc-300 transition-colors">{title}</h3>
+        <h3 className="text-2xl font-heading font-light text-black dark:text-white group-hover:text-zinc-600 dark:group-hover:text-zinc-300 transition-colors">{title}</h3>
       </div>
       <div className="flex gap-2">
         {tags.map(tag => (
@@ -837,7 +842,7 @@ const Work = ({ onProjectClick }: { onProjectClick: (_p: Project) => void }) => 
           className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-12"
         >
           <div className="max-w-2xl">
-            <h2 className="text-5xl md:text-7xl font-serif font-light text-black dark:text-white mb-8 tracking-tight">Selected <br /><span className="text-accent italic">Artefacts</span></h2>
+            <h2 className="text-5xl md:text-7xl font-heading font-light text-black dark:text-white mb-8 tracking-tight">Selected <br /><span className="text-accent italic">Artefacts</span></h2>
             <p className="text-zinc-500 text-lg leading-relaxed">
               A curated selection of work showcasing Enterprise SaaS products, scalable design systems, branding and strategic product thinking.
             </p>
@@ -870,7 +875,7 @@ const Experience = () => {
           className="grid grid-cols-1 lg:grid-cols-12 gap-20"
         >
           <div className="lg:col-span-7">
-            <h2 className="text-4xl md:text-6xl font-serif font-light text-black dark:text-white mb-12 tracking-tight">The Philosophy</h2>
+            <h2 className="text-4xl md:text-6xl font-heading font-light text-black dark:text-white mb-12 tracking-tight">The Philosophy</h2>
             <div className="space-y-8 text-zinc-600 dark:text-zinc-400 text-lg md:text-xl font-light leading-relaxed">
               <p>
                 I lead design at the intersection of <span className="text-black dark:text-white font-normal">product, systems, and AI</span>, building teams, platforms, and experiences that scale.
@@ -883,15 +888,15 @@ const Experience = () => {
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
                 <div>
-                  <h4 className="text-black dark:text-white font-serif font-normal text-lg mb-3">Product Strategy</h4>
+                  <h4 className="text-black dark:text-white font-heading font-light text-lg mb-3">Product Strategy</h4>
                   <p className="text-sm leading-relaxed">Partnering with leaders to define product vision and roadmap alignment.</p>
                 </div>
                 <div>
-                  <h4 className="text-black dark:text-white font-serif font-normal text-lg mb-3">Design Systems</h4>
+                  <h4 className="text-black dark:text-white font-heading font-light text-lg mb-3">Design Systems</h4>
                   <p className="text-sm leading-relaxed">Building scalable AI-optimised design systems that enable teams to ship faster.</p>
                 </div>
                 <div>
-                  <h4 className="text-black dark:text-white font-serif font-normal text-lg mb-3">Team Development</h4>
+                  <h4 className="text-black dark:text-white font-heading font-light text-lg mb-3">Team Development</h4>
                   <p className="text-sm leading-relaxed">Mentoring designers and building collaborative design cultures.</p>
                 </div>
               </div>
@@ -899,15 +904,15 @@ const Experience = () => {
             
             <div className="mt-20 grid grid-cols-2 sm:grid-cols-3 gap-12">
               <div>
-                <p className="text-5xl font-serif font-light text-black dark:text-white mb-2">15+</p>
+                <p className="text-5xl font-heading font-light text-black dark:text-white mb-2">15+</p>
                 <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Years of Craft</p>
               </div>
               <div>
-                <p className="text-5xl font-serif font-light text-black dark:text-white mb-2">50+</p>
+                <p className="text-5xl font-heading font-light text-black dark:text-white mb-2">50+</p>
                 <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Products Shipped</p>
               </div>
               <div>
-                <p className="text-5xl font-serif font-light text-black dark:text-white mb-2">7</p>
+                <p className="text-5xl font-heading font-light text-black dark:text-white mb-2">7</p>
                 <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">International Awards</p>
               </div>
             </div>
@@ -915,7 +920,7 @@ const Experience = () => {
           
           <div className="lg:col-span-5 space-y-6">
             <div className="p-8 rounded-3xl bg-black/[0.02] dark:bg-white/[0.02] border border-black/5 dark:border-white/5">
-              <h4 className="text-black dark:text-white font-serif font-normal text-lg mb-6 flex items-center gap-3">
+              <h4 className="text-black dark:text-white font-heading font-light text-lg mb-6 flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/20 flex items-center justify-center">
                   <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 </div>
@@ -938,7 +943,7 @@ const Experience = () => {
             </div>
 
             <div className="p-8 rounded-3xl bg-black/[0.02] dark:bg-white/[0.02] border border-black/5 dark:border-white/5">
-              <h4 className="text-black dark:text-white font-serif font-normal text-lg mb-6 flex items-center gap-3">
+              <h4 className="text-black dark:text-white font-heading font-light text-lg mb-6 flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-indigo-500/10 dark:bg-indigo-500/20 flex items-center justify-center">
                   <Globe className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 </div>
@@ -989,7 +994,7 @@ const Testimonials = () => {
           <div className="relative z-10 max-w-4xl mx-auto text-center">
             <div className="mb-16">
               <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-[0.4em] mb-4">Testimonials</p>
-              <h2 className="text-4xl md:text-6xl font-serif font-light text-black dark:text-white mb-12 tracking-tight">Voices of <span className="italic">Impact</span></h2>
+              <h2 className="text-4xl md:text-6xl font-heading font-light text-black dark:text-white mb-12 tracking-tight">Voices of <span className="italic">Impact</span></h2>
             </div>
 
             <div className="relative flex items-center justify-center min-h-[380px] md:min-h-[320px]">
@@ -1036,7 +1041,7 @@ const Testimonials = () => {
                         />
                       </div>
                       <div className="text-left">
-                        <h4 className="text-base font-serif font-normal text-black dark:text-white leading-tight">{testimonials[current].author}</h4>
+                        <h4 className="text-base font-heading font-light text-black dark:text-white leading-tight">{testimonials[current].author}</h4>
                         <p className="text-[8px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest leading-tight">{testimonials[current].role}</p>
                       </div>
                     </div>
@@ -1070,14 +1075,14 @@ const Testimonials = () => {
               <div className="flex gap-3">
                 <button 
                   onClick={prev}
-                  className="group w-10 h-10 rounded-full flex items-center justify-center border border-accent text-accent hover:bg-accent hover:text-white transition-all active:scale-95 shadow-lg shadow-accent/10"
+                  className="group w-10 h-10 rounded-full flex items-center justify-center border border-accent text-accent hover:bg-accent-fill hover:border-accent-fill hover:text-accent-contrast transition-all active:scale-95 shadow-lg shadow-accent/10"
                   aria-label="Previous testimonial"
                 >
                   <ChevronLeft className="w-4 h-4 transition-colors" />
                 </button>
                 <button 
                   onClick={next}
-                  className="group w-10 h-10 rounded-full flex items-center justify-center border border-accent text-accent hover:bg-accent hover:text-white transition-all active:scale-95 shadow-lg shadow-accent/10"
+                  className="group w-10 h-10 rounded-full flex items-center justify-center border border-accent text-accent hover:bg-accent-fill hover:border-accent-fill hover:text-accent-contrast transition-all active:scale-95 shadow-lg shadow-accent/10"
                   aria-label="Next testimonial"
                 >
                   <ChevronRight className="w-4 h-4 transition-colors" />
@@ -1107,7 +1112,7 @@ const Footer = () => {
             <motion.h2 
               initial={{ opacity: 0, scale: 0.9 }}
               whileInView={{ opacity: 1, scale: 1 }}
-              className="text-5xl md:text-7xl lg:text-8xl font-serif font-light tracking-tight text-black dark:text-white mb-12 leading-[0.9] text-balance"
+              className="text-5xl md:text-7xl lg:text-8xl font-heading font-light tracking-tight text-black dark:text-white mb-12 leading-[0.9] text-balance"
             >
               Let's build <br />
               <span className="text-accent italic">the future.</span>
@@ -1184,7 +1189,7 @@ const ProjectModal = ({ project, onClose }: { project: Project | null, onClose: 
             <div className="flex flex-col md:flex-row justify-between gap-12">
               <div className="flex-1">
                 <p className="text-[11px] font-mono text-zinc-500 uppercase tracking-[0.3em] mb-4">{project.category}</p>
-                <h2 className="text-4xl md:text-6xl font-serif font-light text-black dark:text-white mb-8 tracking-tight">{project.title}</h2>
+                <h2 className="text-4xl md:text-6xl font-heading font-light text-black dark:text-white mb-8 tracking-tight">{project.title}</h2>
                 <div className="text-xl text-zinc-600 dark:text-zinc-400 leading-relaxed font-light mb-12 whitespace-pre-line">
                   {project.description}
                 </div>
@@ -1192,7 +1197,7 @@ const ProjectModal = ({ project, onClose }: { project: Project | null, onClose: 
                 {project.pullQuote && (
                   <div className="mb-20 p-8 md:p-12 bg-black/[0.02] dark:bg-white/[0.02] rounded-3xl border-l-4 border-accent relative italic">
                     <Quote className="absolute top-6 left-6 w-8 h-8 opacity-5" />
-                    <p className="text-xl md:text-2xl font-serif text-black dark:text-white leading-snug">
+                    <p className="text-xl md:text-2xl font-heading font-light text-black dark:text-white leading-snug">
                       "{project.pullQuote}"
                     </p>
                   </div>
@@ -1239,7 +1244,7 @@ const ProjectModal = ({ project, onClose }: { project: Project | null, onClose: 
                                 )}
                               </div>
                               {visual.caption && (
-                                <p className="text-sm text-zinc-500 italic text-center font-serif tracking-wide">{visual.caption}</p>
+                                <p className="text-sm text-zinc-500 italic text-center font-heading font-light tracking-wide">{visual.caption}</p>
                               )}
                             </div>
                           ))}
@@ -1288,7 +1293,7 @@ const ProjectModal = ({ project, onClose }: { project: Project | null, onClose: 
                           )}
                         </div>
                         {visual.caption && (
-                          <p className="text-sm text-zinc-500 italic text-center font-serif tracking-wide">{visual.caption}</p>
+                          <p className="text-sm text-zinc-500 italic text-center font-heading font-light tracking-wide">{visual.caption}</p>
                         )}
                       </div>
                     ))}
@@ -1316,7 +1321,7 @@ const ProjectModal = ({ project, onClose }: { project: Project | null, onClose: 
                         href={project.attribution.link} 
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-between group text-accent font-medium text-sm"
+                        className="flex items-center justify-between group text-accent hover:text-accent-hover transition-colors font-medium text-sm"
                       >
                         {project.attribution.linkText}
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -1352,6 +1357,15 @@ export default function App() {
     return 'dark';
   });
 
+  const [accent, setAccent] = useState<Accent>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('accent');
+      if (isAccent(saved)) return saved;
+    }
+    return 'four';
+  });
+  const [accentColors, setAccentColors] = useState<AccentColors>(DEFAULT_ACCENT_COLORS);
+
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const toggleTheme = () => {
@@ -1369,6 +1383,13 @@ export default function App() {
     }
   }, [theme]);
 
+  // Runs after the theme effect so the shader colours read the current mode
+  useEffect(() => {
+    localStorage.setItem('accent', accent);
+    document.documentElement.dataset.accent = accent;
+    setAccentColors(readAccentColors());
+  }, [accent, theme]);
+
   // Prevent scroll when modal is open
   useEffect(() => {
     document.body.style.overflow = selectedProject ? 'hidden' : '';
@@ -1376,7 +1397,8 @@ export default function App() {
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      <div className={`min-h-svh bg-white dark:bg-black text-zinc-600 dark:text-zinc-200 selection:bg-accent selection:text-white font-sans antialiased transition-colors duration-500`}>
+    <AccentContext.Provider value={{ accent, setAccent, colors: accentColors }}>
+      <div className={`min-h-svh bg-white dark:bg-black text-zinc-600 dark:text-zinc-200 selection:bg-accent selection:text-accent-contrast font-sans antialiased transition-colors duration-500`}>
         {/* Custom Cursor or Grid Overlay could go here */}
         
         <Navbar />
@@ -1398,6 +1420,7 @@ export default function App() {
           )}
         </AnimatePresence>
       </div>
+    </AccentContext.Provider>
     </ThemeContext.Provider>
   );
 }

@@ -7,7 +7,7 @@
  * Nik Hannay - Portfolio 
  * Entry Point
  */
-import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useSpring, useReducedMotion } from "motion/react";
+import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useSpring, useReducedMotion, easeOut } from "motion/react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -26,7 +26,7 @@ import {
 } from "@untitledui/icons";
 // Untitled UI has no brand logos or quote mark, so these stay on Lucide
 import { Linkedin, Quote } from "lucide-react";
-import { Fragment, useRef, useState, useEffect, createContext, useContext } from "react";
+import { Fragment, useRef, useState, useEffect, createContext, useContext, type MouseEvent as ReactMouseEvent } from "react";
 
 import { MeshGradient } from "@paper-design/shaders-react";
 import { LiquidMetalButton } from "./components/LiquidMetalButton";
@@ -54,11 +54,19 @@ interface ProjectVisual {
   caption?: string;
 }
 
+// What the project card reveals on hover: a muted loop and headline results
+interface ProjectPreview {
+  label?: string;
+  video?: { src: string; poster: string };
+  metrics?: { value: string; label: string }[];
+}
+
 interface Project {
   title: string;
   category: string;
   image: string;
   tags: string[];
+  preview?: ProjectPreview;
   description: string;
   details: ProjectDetail[];
   visuals?: ProjectVisual[];
@@ -741,60 +749,248 @@ const FeatureSection = () => {
   );
 };
 
-const ProjectCard = ({ title, category, image, tags, onClick, index }: { title: string, category: string, image: string, tags: string[], onClick: () => void, index: number }) => {
+const ProjectCard = ({ title, category, image, tags, preview, onClick, index }: { title: string, category: string, image: string, tags: string[], preview?: ProjectPreview, onClick: () => void, index: number }) => {
   const isLeft = index % 2 === 0;
   const cardRef = useRef(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const reduceMotion = useReducedMotion();
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia("(max-width: 768px)").matches);
+  const [canHover, setCanHover] = useState(() => typeof window !== 'undefined' && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  const [hovered, setHovered] = useState(false);
+  const [overImage, setOverImage] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [settled, setSettled] = useState(false);
+
+  // Touch screens have no hover, so the preview plays while the card is in view
+  const active = canHover ? hovered : inView;
+  const playVideo = Boolean(preview?.video) && !reduceMotion;
+  const panImage = settled && !preview?.video && !reduceMotion;
+
+  // Pointer position over the image (0–1) drives the tilt; the pill trails the pointer
+  const pointerX = useMotionValue(0.5);
+  const pointerY = useMotionValue(0.5);
+  const tiltX = useSpring(useTransform(pointerY, [0, 1], [3, -3]), { stiffness: 200, damping: 20 });
+  const tiltY = useSpring(useTransform(pointerX, [0, 1], [-4, 4]), { stiffness: 200, damping: 20 });
+  const pillX = useSpring(0, { stiffness: 250, damping: 25 });
+  const pillY = useSpring(0, { stiffness: 250, damping: 25 });
+  const progress = useMotionValue(0);
+
+  // Re-render only when the breakpoint flips, not on every resize event
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 768px)");
+    const update = () => setIsMobile(mq.matches);
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.matchMedia("(max-width: 768px)").matches);
-    };
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const update = () => setCanHover(mq.matches);
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
   }, []);
-  
+
+  useEffect(() => {
+    const el = frameRef.current;
+    if (canHover || !el) return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [canHover]);
+
+  // The entering motion runs for 400ms before the preview settles in
+  useEffect(() => {
+    if (!active) {
+      setSettled(false);
+      return;
+    }
+    const timer = setTimeout(() => setSettled(true), 400);
+    return () => clearTimeout(timer);
+  }, [active]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !playVideo) return;
+    if (!settled) {
+      video.pause();
+      return;
+    }
+    video.currentTime = 0;
+    progress.set(0);
+    video.play().catch(() => {});
+    let frame = 0;
+    const tick = () => {
+      if (video.duration) progress.set(video.currentTime / video.duration);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [settled, playVideo, progress]);
+
+  const trackPointer = (e: ReactMouseEvent<HTMLDivElement>, jump = false) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    pointerX.set(x / rect.width);
+    pointerY.set(y / rect.height);
+    // Keep the pill inside the frame so it isn't clipped at the right and bottom edges
+    const pill = { x: Math.min(x + 16, rect.width - 168), y: Math.min(y + 16, rect.height - 52) };
+    if (jump) {
+      pillX.jump(pill.x);
+      pillY.jump(pill.y);
+    } else {
+      pillX.set(pill.x);
+      pillY.set(pill.y);
+    }
+  };
+
   const { scrollYProgress } = useScroll({
     target: cardRef,
     offset: ["start end", "center center"]
   });
+  // Smooth the raw scroll so the cards glide rather than step with each wheel tick
+  const scrollProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
 
-  // Stay centered (at offset) for 70% of the scroll journey, then fan out to 0 in the last 30%
-  // On mobile, we disable the x and rotate transforms for performance
-  const x = useTransform(scrollYProgress, [0, 0.7, 1], [isMobile ? 0 : (isLeft ? 60 : -60), isMobile ? 0 : (isLeft ? 60 : -60), 0]);
-  const opacity = useTransform(scrollYProgress, [0, 0.4, 1], [0, 1, 1]);
-  const scale = useTransform(scrollYProgress, [0, 0.7, 1], [0.9, 0.9, 1]);
-  const rotate = useTransform(scrollYProgress, [0, 0.7, 1], [isMobile ? 0 : (isLeft ? -2 : 2), isMobile ? 0 : (isLeft ? -2 : 2), 0]);
-  const y = useTransform(scrollYProgress, [0, 1], [100, 0]);
+  // Cards start grouped toward the centre and fan out to their columns, easing across the whole journey.
+  // Mobile and reduced motion skip the fan-out.
+  const fan = !isMobile && !reduceMotion;
+  const ease = { ease: easeOut };
+  const x = useTransform(scrollProgress, [0, 1], [isLeft ? 60 : -60, 0], ease);
+  const rotate = useTransform(scrollProgress, [0, 1], [isLeft ? -2 : 2, 0], ease);
+  const scale = useTransform(scrollProgress, [0, 1], [0.9, 1], ease);
+  const y = useTransform(scrollProgress, [0, 1], [100, 0], ease);
+  const opacity = useTransform(scrollProgress, [0, 0.4], [0, 1]);
 
   return (
-    <motion.div 
-      ref={cardRef}
-      style={isMobile ? undefined : { x, opacity, scale, rotate, y }}
-      whileHover={isMobile ? undefined : { y: -12, scale: 1.01, transition: { duration: 0.4 } }}
+    // Unmoved wrapper, so the scroll is measured from the card's resting position
+    <div ref={cardRef}>
+    <motion.div
+      style={fan ? { x, opacity, scale, rotate, y } : undefined}
+      className="will-change-transform"
+    >
+    {/* The hover lift lives on its own layer so it never fights the scroll transforms */}
+    <motion.div
+      whileHover={isMobile || reduceMotion ? undefined : { y: -12, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } }}
       className="group cursor-pointer"
       onClick={onClick}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
-    <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-black/5 dark:border-white/10 bg-zinc-100 dark:bg-zinc-900 mb-6 shadow-sm hover:shadow-xl transition-all duration-700 ease-[0.16, 1, 0.3, 1]">
-      <img 
-        src={image} 
+    <motion.div
+      ref={frameRef}
+      onMouseEnter={(e) => { trackPointer(e, true); setOverImage(true); }}
+      onMouseMove={(e) => trackPointer(e)}
+      onMouseLeave={() => { pointerX.set(0.5); pointerY.set(0.5); setOverImage(false); }}
+      style={canHover && !reduceMotion ? { rotateX: tiltX, rotateY: tiltY, transformPerspective: 1000 } : undefined}
+      className={`relative aspect-[16/10] rounded-2xl overflow-hidden border bg-zinc-100 dark:bg-zinc-900 mb-6 transition-[border-color,box-shadow] duration-700 ${active ? "border-accent/30 shadow-[0_32px_64px_-24px_color-mix(in_oklab,var(--accent)_30%,transparent)]" : "border-black/5 dark:border-white/10 shadow-sm"}`}
+    >
+      <motion.img
+        src={image}
         alt={title}
         loading="lazy"
-        className="w-full h-full object-cover transition-transform duration-1000 ease-[0.16, 1, 0.3, 1] group-hover:scale-110 group-hover:opacity-90"
+        initial={false}
+        animate={panImage ? { scale: [1.05, 1.12], x: ["0%", "-3%"] } : { scale: active && !reduceMotion ? 1.05 : 1, x: "0%" }}
+        transition={panImage ? { duration: 8, ease: "easeInOut", repeat: Infinity, repeatType: "mirror" } : { duration: 1, ease: [0.16, 1, 0.3, 1] }}
+        className="w-full h-full object-cover"
         referrerPolicy="no-referrer"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 ease-in-out" />
-      <div className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-all duration-700 ease-[0.16, 1, 0.3, 1] translate-y-2 group-hover:translate-y-0 scale-90 group-hover:scale-100">
-        <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-2xl backdrop-blur-sm">
-          <ArrowUpRight className="w-5 h-5 text-black" />
-        </div>
-      </div>
-    </div>
+      {playVideo && preview?.video && (
+        <motion.video
+          ref={videoRef}
+          src={preview.video.src}
+          poster={preview.video.poster}
+          aria-hidden
+          muted
+          loop
+          playsInline
+          preload="none"
+          initial={false}
+          animate={{ opacity: settled ? 1 : 0 }}
+          transition={{ duration: 0.6, ease: "easeInOut" }}
+          className="absolute inset-0 w-full h-full object-cover scale-105 pointer-events-none"
+        />
+      )}
+      {/* One accent light sweep as the card lifts, like light catching a print */}
+      {!reduceMotion && (
+        <motion.div
+          aria-hidden
+          initial={false}
+          animate={{ x: active ? "100%" : "-100%" }}
+          transition={active ? { duration: 0.6, ease: [0.16, 1, 0.3, 1] } : { duration: 0 }}
+          className="absolute inset-0 pointer-events-none bg-[linear-gradient(115deg,transparent_28%,rgb(255_255_255/0.1)_40%,color-mix(in_oklab,var(--accent)_30%,transparent)_48%,rgb(255_255_255/0.1)_56%,transparent_68%)]"
+        />
+      )}
+      <div className={`absolute inset-0 pointer-events-none bg-gradient-to-t from-black/30 to-transparent to-50% transition-opacity duration-700 ${active && !settled ? "opacity-100" : "opacity-0"}`} />
+      <div className={`absolute inset-0 pointer-events-none bg-gradient-to-t from-black/80 via-black/30 via-38% to-transparent to-62% transition-opacity duration-700 ${settled ? "opacity-100" : "opacity-0"}`} />
+      <AnimatePresence>
+        {settled && (
+          <motion.div
+            key="preview"
+            initial="hidden"
+            animate="show"
+            exit="hidden"
+            className="absolute inset-0 pointer-events-none"
+          >
+            {playVideo && preview?.label && (
+              <motion.div
+                variants={{ hidden: { opacity: 0, y: reduceMotion ? 0 : -8 }, show: { opacity: 1, y: 0 } }}
+                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 border border-white/10 backdrop-blur-xl"
+              >
+                <span className="w-2 h-2 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
+                <span className="text-[10px] font-mono text-white uppercase tracking-[0.2em]">Live preview · {preview.label}</span>
+              </motion.div>
+            )}
+            {preview?.metrics && (
+              <div className="absolute left-4 bottom-5 flex gap-2">
+                {preview.metrics.map((metric, i) => (
+                  <motion.div
+                    key={metric.label}
+                    variants={{
+                      hidden: { opacity: 0, y: reduceMotion ? 0 : 12 },
+                      show: { opacity: 1, y: 0, transition: reduceMotion ? { duration: 0.3 } : { type: "spring", stiffness: 300, damping: 24, delay: 0.1 + i * 0.08 } }
+                    }}
+                    className="flex flex-col px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 backdrop-blur-xl"
+                  >
+                    <span className="text-[22px] font-heading font-light leading-none text-white">{metric.value}</span>
+                    <span className="mt-1.5 text-[9px] font-mono text-zinc-300 uppercase tracking-[0.15em]">{metric.label}</span>
+                  </motion.div>
+                ))}
+              </div>
+            )}
+            {playVideo && (
+              <motion.div
+                variants={{ hidden: { opacity: 0 }, show: { opacity: 1 } }}
+                className="absolute left-0 right-0 bottom-0 h-[3px] bg-white/10"
+              >
+                <motion.div style={{ scaleX: progress }} className="h-full bg-accent origin-left" />
+              </motion.div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {canHover && !reduceMotion && settled && overImage && (
+          <motion.div
+            key="pill"
+            style={{ x: pillX, y: pillY }}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ type: "spring", stiffness: 400, damping: 28 }}
+            className="absolute top-0 left-0 flex items-center gap-1.5 pl-3.5 pr-2.5 py-2 rounded-full bg-accent text-accent-contrast text-[13px] font-medium whitespace-nowrap pointer-events-none shadow-[0_12px_32px_-8px_color-mix(in_oklab,var(--accent)_30%,transparent)]"
+          >
+            View case study
+            <ArrowUpRight className="w-4 h-4" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
     <div className="flex justify-between items-start gap-4">
       <div>
-        <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-[0.2em] mb-2">{category}</p>
-        <h3 className="text-2xl font-heading font-light text-black dark:text-white group-hover:text-zinc-600 dark:group-hover:text-zinc-300 transition-colors">{title}</h3>
+        <p className={`text-[10px] font-mono uppercase tracking-[0.2em] mb-2 transition-colors duration-500 ${active ? "text-accent" : "text-zinc-500"}`}>{category}</p>
+        <h3 className="text-2xl font-heading font-light text-black dark:text-white">{title}</h3>
       </div>
       <div className="flex flex-wrap justify-end gap-2">
         {tags.map(tag => (
@@ -803,16 +999,26 @@ const ProjectCard = ({ title, category, image, tags, onClick, index }: { title: 
       </div>
     </div>
   </motion.div>
+  </motion.div>
+  </div>
   );
 };
 
-const Work = ({ onProjectClick }: { onProjectClick: (_p: Project) => void }) => {
+const Work =({ onProjectClick }: { onProjectClick: (_p: Project) => void }) => {
   const projects: Project[] = [
     {
       title: "NAB: Unifying design at enterprise scale",
       category: "Design System",
       image: "/media/elevate-design-system.webp",
       tags: ["Design Systems", "Enterprise"],
+      preview: {
+        label: "Token swap",
+        video: { src: "/media/token-swap-theming.mp4", poster: "/media/token-swap-theming-poster.webp" },
+        metrics: [
+          { value: "−50%", label: "Sign-up time" },
+          { value: "100k+", label: "Component reuses" }
+        ]
+      },
       description: "Design Director · National Australia Bank · Digital, Data & AI\n\nWhen I joined the Elevate design system program at NAB, the scale of the problem was immediately clear. Across one of Australia's largest banks, serving 8.5 million customers, product teams had been solving the same design problems independently for years. The result was 65 distinct onboarding pathways, several component libraries (some nearly a decade old), and a design environment where a single change to a progress indicator could take days to resolve across dozens of files. Inconsistency wasn't just a craft problem. In a regulated financial environment, it was a compliance risk.\n\nThe strategic directive from our Chief Design Officer was simple: one way to do any one thing. My role was to make that real.",
       details: [
         { 
@@ -902,6 +1108,7 @@ const Work = ({ onProjectClick }: { onProjectClick: (_p: Project) => void }) => 
       category: "Enterprise SaaS",
       image: "https://images.squarespace-cdn.com/content/v1/54a68da3e4b0c309d017934f/1773612997494-EMITZN383YFD1ZI1MSN6/image-asset.png?format=500w",
       tags: ["SaaS", "Branding", "AI"],
+      preview: { metrics: [{ value: "15+", label: "Enterprise clients" }] },
       description: "Serendata Insight is a comprehensive SaaS platform designed to provide deep analytics and strategic insights for enterprise clients. The project involved creating a cohesive brand identity, mapping complex user flows, and crafting a high-performance UI that handles massive data sets with ease.",
       details: [
         { title: "Project Goal", content: "To build a robust, AI-enabled SaaS product that simplifies data analysis for non-technical stakeholders while providing advanced tools for data scientists." },
@@ -927,6 +1134,7 @@ const Work = ({ onProjectClick }: { onProjectClick: (_p: Project) => void }) => 
       category: "Product Design",
       image: "https://images.squarespace-cdn.com/content/v1/54a68da3e4b0c309d017934f/1773613052086-D4L95UKDORG97YBVR61N/image-asset.jpg?format=500w",
       tags: ["EdTech", "UX", "Mobile"],
+      preview: { metrics: [{ value: "+55%", label: "Completion rate" }] },
       description: "A mobile-ready online learning platform called The Learning Hub, enabling employees to access resources from multiple sources, complete personal capability assessments and connect with mentors within the business.",
       details: [
         { title: "Project Goal", content: "Shift the companies workplace culture towards modern ways of working. Improve visibility of the companies learning offerings and encourage employees to take ownership of their own careers." },

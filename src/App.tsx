@@ -7,7 +7,7 @@
  * Nik Hannay - Portfolio 
  * Entry Point
  */
-import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useSpring, useReducedMotion, easeOut } from "motion/react";
+import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useSpring, useReducedMotion, useMotionTemplate, useIsPresent, animate, easeOut } from "motion/react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -1320,30 +1320,179 @@ const Experience = () => {
   );
 };
 
-const Testimonials = () => {
-  const [current, setCurrent] = useState(0);
-  const testimonials = [
-    {
-      quote: "Nik has the rare combination of strategic clarity and hands-on craft. He leads by example, sets a high bar for quality, and consistently turns complexity into simple, scalable solutions.",
-      author: "Lance Thornswood",
-      role: "Chief Design Officer, National Australia Bank (NAB)",
-      avatar: "/media/lance-t.webp"
-    },
-    {
-      quote: "What truly sets Nik apart is his strong leadership skills. He has a unique ability to inspire and motivate the team. He is a great communicator and always ensured that the design team was aligned with the project's objectives.",
-      author: "Anthony Choren",
-      role: "Senior Product Designer, Once For All (OFA)",
-      avatar: "/media/anthony-c.webp"
-    }
-  ];
+interface Testimonial {
+  quote: string;
+  author: string;
+  role: string;
+  avatar: string;
+}
 
-  const next = () => setCurrent((prev) => (prev + 1) % testimonials.length);
-  const prev = () => setCurrent((prev) => (prev - 1 + testimonials.length) % testimonials.length);
+const TESTIMONIALS: Testimonial[] = [
+  {
+    quote: "Nik has the rare combination of strategic clarity and hands-on craft. He leads by example, sets a high bar for quality, and consistently turns complexity into simple, scalable solutions.",
+    author: "Lance Thornswood",
+    role: "Chief Design Officer, National Australia Bank (NAB)",
+    avatar: "/media/lance-t.webp"
+  },
+  {
+    quote: "What truly sets Nik apart is his strong leadership skills. He has a unique ability to inspire and motivate the team. He is a great communicator and always ensured that the design team was aligned with the project's objectives.",
+    author: "Anthony Choren",
+    role: "Senior Product Designer, Once For All (OFA)",
+    avatar: "/media/anthony-c.webp"
+  }
+];
 
+const TESTIMONIAL_SECONDS = 8;
+// Long ease-outs with no overshoot keep the deck soft as cards change
+const deckEase = { duration: 0.9, ease: [0.16, 1, 0.3, 1] } as const;
+const deckExit = { duration: 0.7, ease: [0.4, 0, 0.2, 1] } as const;
+
+const TestimonialCard = ({ testimonial, direction, hovered, onSwipe, onHeight }: {
+  testimonial: Testimonial;
+  direction: number;
+  hovered: boolean;
+  onSwipe: (_direction: number) => void;
+  onHeight: (_height: number) => void;
+}) => {
+  const reduceMotion = useReducedMotion();
+  const isPresent = useIsPresent();
+  const ref = useRef<HTMLDivElement>(null);
+  // Dragging tilts the card gently, up to 6°
+  const x = useMotionValue(0);
+  const rotate = useTransform(x, [-300, 0, 300], [-6, 0, 6]);
+  const spotX = useMotionValue(0);
+  const spotY = useMotionValue(0);
+  // Hover tilts the card in 3D toward the pointer: up to 4° side to side, 3° top to bottom
+  const pointerX = useMotionValue(0.5);
+  const pointerY = useMotionValue(0.5);
+  const tiltX = useSpring(useTransform(pointerY, [0, 1], [3, -3]), { stiffness: 150, damping: 20 });
+  const tiltY = useSpring(useTransform(pointerX, [0, 1], [-4, 4]), { stiffness: 150, damping: 20 });
+  const spotlight = useMotionTemplate`radial-gradient(360px circle at ${spotX}px ${spotY}px, color-mix(in oklab, var(--accent) 10%, transparent), transparent 70%)`;
+  const words = `"${testimonial.quote}"`.split(" ");
+
+  // The deck animates its height to fit whichever card is on top
   useEffect(() => {
-    const timer = setInterval(next, 8000);
-    return () => clearInterval(timer);
-  }, [current]);
+    const el = ref.current;
+    if (!el || !isPresent) return;
+    const ro = new ResizeObserver(() => onHeight(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isPresent, onHeight]);
+
+  return (
+    <motion.div
+      ref={ref}
+      custom={direction}
+      variants={{
+        // New cards rise from the peek position behind; leaving cards fly off the way they were swiped
+        enter: reduceMotion ? { opacity: 0 } : { opacity: 0.45, x: 64, y: 18, scale: 0.92 },
+        center: { opacity: 1, x: 0, y: 0, scale: 1, transition: { ...deckEase, delayChildren: 0.25, staggerChildren: 0.04 } },
+        exit: (dir: number) => reduceMotion ? { opacity: 0 } : { opacity: 0, x: dir * -240, scale: 0.96, transition: deckExit },
+      }}
+      initial="enter"
+      animate="center"
+      exit="exit"
+      style={reduceMotion ? { x, rotate } : { x, rotate, rotateX: tiltX, rotateY: tiltY, transformPerspective: 1000 }}
+      drag={reduceMotion || !isPresent ? false : "x"}
+      dragSnapToOrigin
+      dragElastic={0.6}
+      onDragEnd={(_, info) => {
+        if (info.offset.x < -120 || info.velocity.x < -500) onSwipe(1);
+        else if (info.offset.x > 120 || info.velocity.x > 500) onSwipe(-1);
+      }}
+      onPointerMove={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        spotX.set(e.clientX - rect.left);
+        spotY.set(e.clientY - rect.top);
+        pointerX.set((e.clientX - rect.left) / rect.width);
+        pointerY.set((e.clientY - rect.top) / rect.height);
+      }}
+      onPointerLeave={() => {
+        pointerX.set(0.5);
+        pointerY.set(0.5);
+      }}
+      whileHover={reduceMotion ? undefined : { y: -4 }}
+      className={`absolute inset-x-0 top-0 mx-auto w-full max-w-[720px] min-h-[320px] flex flex-col justify-center p-8 md:p-12 rounded-[2rem] overflow-hidden bg-zinc-50 dark:bg-zinc-900 border transition-[border-color,box-shadow] duration-500 ${isPresent ? "z-10" : "z-20 pointer-events-none"} ${reduceMotion ? "" : "cursor-grab active:cursor-grabbing"} ${hovered ? "border-accent/30 shadow-[0_40px_80px_-32px_color-mix(in_oklab,var(--accent)_30%,transparent)]" : "border-black/10 dark:border-white/10 shadow-[0_40px_80px_-32px_rgb(0_0_0/0.25)] dark:shadow-[0_40px_80px_-32px_rgb(0_0_0/0.8)]"}`}
+    >
+      {!reduceMotion && (
+        <motion.div
+          aria-hidden
+          style={{ background: spotlight }}
+          className={`absolute inset-0 pointer-events-none transition-opacity duration-500 ${hovered ? "opacity-100" : "opacity-0"}`}
+        />
+      )}
+      <div className="relative flex flex-col items-center">
+        <div className="w-10 h-10 mb-6 rounded-full flex items-center justify-center bg-accent/10 text-accent">
+          <Quote className="w-4 h-4" />
+        </div>
+        <p className="text-lg md:text-xl font-sans text-black dark:text-white leading-snug mb-8 italic">
+          <span className="sr-only">{`"${testimonial.quote}"`}</span>
+          {/* Words sharpen in from a blur, one after another */}
+          <span aria-hidden>
+            {words.map((word, i) => (
+              <Fragment key={i}>
+                <motion.span
+                  variants={reduceMotion ? undefined : { enter: { opacity: 0, filter: "blur(4px)" }, center: { opacity: 1, filter: "blur(0px)", transition: { duration: 0.6, ease: "easeOut" } } }}
+                  className="inline-block"
+                >
+                  {word}
+                </motion.span>
+                {i < words.length - 1 && " "}
+              </Fragment>
+            ))}
+          </span>
+        </p>
+
+        <div className="flex items-center justify-center gap-4">
+          <div className="w-10 h-10 rounded-full overflow-hidden border border-black/5 dark:border-white/10 shrink-0">
+            <img
+              src={testimonial.avatar}
+              alt={testimonial.author}
+              draggable={false}
+              className="w-full h-full object-cover"
+              referrerPolicy="no-referrer"
+            />
+          </div>
+          <div className="text-left">
+            <h4 className="text-base font-heading font-light text-black dark:text-white leading-tight">{testimonial.author}</h4>
+            <p className="text-[8px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest leading-tight">{testimonial.role}</p>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+const Testimonials = () => {
+  const [[current, direction], setSlide] = useState<[number, number]>([0, 1]);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [deckHeight, setDeckHeight] = useState(320);
+  const paused = hovered || focused;
+  const count = TESTIMONIALS.length;
+  const next = TESTIMONIALS[(current + 1) % count];
+
+  // Autoplay progress (0–1), shown as the ring around the active author's avatar
+  const progress = useMotionValue(0);
+  const ringDegrees = useTransform(progress, [0, 1], [0, 360]);
+  const ringFill = useMotionTemplate`conic-gradient(var(--accent) ${ringDegrees}deg, transparent 0deg)`;
+
+  const goTo = (index: number, dir: number) => {
+    progress.set(0);
+    setSlide([(index + count) % count, dir]);
+  };
+  const go = (dir: number) => goTo(current + dir, dir);
+
+  // Hovering or keyboard focus pauses autoplay; the ring holds where it is and resumes from there
+  useEffect(() => {
+    if (paused) return;
+    const controls = animate(progress, 1, {
+      duration: (1 - progress.get()) * TESTIMONIAL_SECONDS,
+      ease: "linear",
+      onComplete: () => go(1),
+    });
+    return () => controls.stop();
+  }, [current, paused]);
 
   return (
     <section className="py-32 bg-white dark:bg-black overflow-hidden border-t border-black/5 dark:border-white/5">
@@ -1351,95 +1500,99 @@ const Testimonials = () => {
         <div className="relative">
           <div className="relative z-10 max-w-4xl mx-auto text-center">
             <div className="mb-16">
-              <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-[0.4em] mb-4">Testimonials</p>
               <h2 className="text-4xl md:text-6xl font-heading font-light text-black dark:text-white mb-12 tracking-tight">Voices of <span className="italic">Impact</span></h2>
             </div>
 
-            <div className="relative flex items-center justify-center min-h-[380px] md:min-h-[320px]">
-              {/* Left Peek Card */}
-              <div className="absolute -left-[45%] md:-left-[60%] w-full opacity-[0.2] dark:opacity-[0.25] scale-[0.94] blur-[2px] pointer-events-none transition-all duration-500">
-                <div className="bg-zinc-100 dark:bg-zinc-800 border border-black/10 dark:border-white/10 rounded-[2rem] p-12 h-[320px]" />
-              </div>
-              
-              {/* Right Peek Card */}
-              <div className="absolute -right-[45%] md:-right-[60%] w-full opacity-[0.2] dark:opacity-[0.25] scale-[0.94] blur-[2px] pointer-events-none transition-all duration-500">
-                <div className="bg-zinc-100 dark:bg-zinc-800 border border-black/10 dark:border-white/10 rounded-[2rem] p-12 h-[320px]" />
-              </div>
-
-              <AnimatePresence initial={false} mode="wait">
+            <motion.div
+              role="group"
+              aria-roledescription="carousel"
+              aria-label="Testimonials"
+              aria-live={paused ? "polite" : "off"}
+              tabIndex={0}
+              initial={false}
+              animate={{ height: deckHeight }}
+              transition={deckEase}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowLeft") go(-1);
+                if (e.key === "ArrowRight") go(1);
+              }}
+              onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
+              onBlur={() => setFocused(false)}
+              onMouseEnter={() => setHovered(true)}
+              onMouseLeave={() => setHovered(false)}
+              className="relative rounded-[2rem] outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-8 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black"
+            >
+              {/* The next quote waits behind the active card, so it's clear there's more */}
+              <AnimatePresence initial={false}>
                 <motion.div
-                  key={current}
-                  initial={{ opacity: 0, x: 40, rotate: 2, scale: 0.95 }}
-                  animate={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, x: -40, rotate: -2, scale: 0.95 }}
-                  transition={{ 
-                    type: "spring",
-                    stiffness: 300,
-                    damping: 25,
-                    mass: 0.8
-                  }}
-                  className="bg-zinc-50/50 dark:bg-zinc-900/40 border border-black/10 dark:border-white/10 rounded-[2rem] p-8 md:p-12 relative overflow-hidden shadow-sm w-full max-w-[720px] min-h-[320px] flex flex-col justify-center"
+                  key={`peek-${current}`}
+                  aria-hidden
+                  initial={{ opacity: 0 }}
+                  // Fades back on hover so it doesn't slice through the active card's glow
+                  animate={{ opacity: hovered ? 0.12 : 0.45 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.8, ease: "easeInOut" }}
+                  className="absolute inset-x-0 top-0 mx-auto w-full max-w-[720px] h-full flex flex-col justify-center items-center p-8 md:p-12 rounded-[2rem] bg-zinc-50 dark:bg-zinc-900 border border-black/10 dark:border-white/10 translate-x-16 translate-y-[18px] rotate-3 scale-[0.92] pointer-events-none"
                 >
-                  <div className="absolute top-8 left-8 opacity-[0.04] dark:opacity-[0.08]">
-                    <Quote className="w-12 h-12 text-black dark:text-white" />
-                  </div>
-                  
-                  <div className="relative z-10">
-                    <p className="text-lg md:text-xl font-sans text-black dark:text-white leading-snug mb-8 italic">
-                      "{testimonials[current].quote}"
-                    </p>
-                    
-                    <div className="flex items-center justify-center gap-4">
-                      <div className="w-10 h-10 rounded-full overflow-hidden border border-black/5 dark:border-white/5 grayscale hover:grayscale-0 transition-all duration-500 shrink-0">
-                        <img 
-                          src={testimonials[current].avatar} 
-                          alt={testimonials[current].author} 
-                          className="w-full h-full object-cover"
-                          referrerPolicy="no-referrer"
-                        />
-                      </div>
-                      <div className="text-left">
-                        <h4 className="text-base font-heading font-light text-black dark:text-white leading-tight">{testimonials[current].author}</h4>
-                        <p className="text-[8px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest leading-tight">{testimonials[current].role}</p>
-                      </div>
-                    </div>
+                  <p className="text-lg md:text-xl font-sans italic leading-snug text-zinc-500 dark:text-zinc-400 line-clamp-2 mb-8">"{next.quote}"</p>
+                  <div className="flex items-center gap-3">
+                    <img src={next.avatar} alt="" className="w-8 h-8 rounded-full object-cover grayscale" referrerPolicy="no-referrer" />
+                    <span className="text-sm font-heading text-zinc-500 dark:text-zinc-400">{next.author}</span>
                   </div>
                 </motion.div>
               </AnimatePresence>
-            </div>
 
-            <div className="mt-12 flex flex-col items-center gap-8">
-              <div className="flex gap-2">
-                {testimonials.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setCurrent(i)}
-                    className={`h-1 rounded-full overflow-hidden relative transition-all duration-500 ${current === i ? 'w-12 bg-black/5 dark:bg-white/10' : 'w-4 bg-black/5 dark:bg-white/10'}`}
-                    aria-label={`Go to testimonial ${i + 1}`}
-                  >
-                    {current === i && (
-                      <motion.div
-                        key={`progress-${i}`}
-                        initial={{ width: "0%" }}
-                        animate={{ width: "100%" }}
-                        transition={{ duration: 8, ease: "linear" }}
-                        className="absolute inset-0 bg-accent"
-                      />
-                    )}
-                  </button>
-                ))}
-              </div>
-              
-              <div className="flex gap-3">
-                <button 
-                  onClick={prev}
+              <AnimatePresence initial={false} custom={direction}>
+                <TestimonialCard
+                  key={current}
+                  testimonial={TESTIMONIALS[current]}
+                  direction={direction}
+                  hovered={hovered}
+                  onSwipe={go}
+                  onHeight={setDeckHeight}
+                />
+              </AnimatePresence>
+            </motion.div>
+
+            <div className="mt-12 flex justify-center">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => go(-1)}
                   className="group w-10 h-10 rounded-full flex items-center justify-center border border-accent text-accent hover:bg-accent-fill hover:border-accent-fill hover:text-accent-contrast transition-all active:scale-95 shadow-lg shadow-accent/10"
                   aria-label="Previous testimonial"
                 >
                   <ChevronLeft className="w-4 h-4 transition-colors" />
                 </button>
-                <button 
-                  onClick={next}
+
+                {/* Author tabs: the ring fills over each quote's 8 seconds */}
+                <div className="flex items-center gap-1 p-1 rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10">
+                  {TESTIMONIALS.map((t, i) => {
+                    const active = i === current;
+                    return (
+                      <button
+                        key={t.author}
+                        onClick={() => !active && goTo(i, i > current ? 1 : -1)}
+                        aria-label={`Show ${t.author}'s testimonial`}
+                        aria-current={active}
+                        className={`flex items-center gap-2 pl-1 pr-4 py-1 rounded-full transition-colors duration-300 ${active ? "bg-black/5 dark:bg-white/10" : "hover:bg-black/5 dark:hover:bg-white/5"}`}
+                      >
+                        <span className={`relative w-8 h-8 rounded-full p-[2px] ${active ? "bg-black/10 dark:bg-white/10" : ""}`}>
+                          {active && <motion.span className="absolute inset-0 rounded-full" style={{ background: ringFill }} />}
+                          <img
+                            src={t.avatar}
+                            alt=""
+                            className={`relative w-full h-full rounded-full object-cover border-2 border-white dark:border-zinc-900 transition-[filter,opacity] duration-300 ${active ? "" : "grayscale opacity-60"}`}
+                            referrerPolicy="no-referrer"
+                          />
+                        </span>
+                        <span className={`text-xs font-medium transition-colors duration-300 ${active ? "text-black dark:text-white" : "text-zinc-500 dark:text-zinc-400"}`}>{t.author.split(" ")[0]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  onClick={() => go(1)}
                   className="group w-10 h-10 rounded-full flex items-center justify-center border border-accent text-accent hover:bg-accent-fill hover:border-accent-fill hover:text-accent-contrast transition-all active:scale-95 shadow-lg shadow-accent/10"
                   aria-label="Next testimonial"
                 >

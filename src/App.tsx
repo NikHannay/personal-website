@@ -45,6 +45,13 @@ interface ProjectDetail {
   title: string;
   content: string;
   visuals?: ProjectVisual[];
+  // stack: an overlapping pair that fans apart · grid: a row of three · pair: two side by side
+  // compare: a before/after pair with a drag handle (first visual is "before")
+  visualLayout?: 'stack' | 'grid' | 'pair' | 'compare';
+  stats?: { count: number; suffix?: string; label: string }[];
+  objectives?: { title: string; image: string; measures: string[] }[];
+  // A strip of logos (light artwork on transparent) that scrolls slowly
+  logos?: { url: string; label: string };
 }
 
 interface ProjectVisual {
@@ -52,6 +59,19 @@ interface ProjectVisual {
   url: string;
   poster?: string;
   caption?: string;
+  // How a still image is brought to life in the case study; plain when left out
+  effect?: 'drift' | 'reveal' | 'tilt' | 'float';
+}
+
+// A headline result, counted up as it scrolls into view and tied back to the objective it proves
+interface ProjectOutcome {
+  label: string;
+  objective?: string;
+  count?: number;
+  prefix?: string;
+  suffix?: string;
+  // Shown as-is for results that aren't a number
+  value?: string;
 }
 
 // What the project card reveals on hover: a muted loop and headline results
@@ -67,6 +87,14 @@ interface Project {
   image: string;
   tags: string[];
   preview?: ProjectPreview;
+  // A wider image for the case study header when it differs from the card cover
+  heroImage?: string;
+  // The header image slowly drifts across its frame
+  heroEffect?: 'drift';
+  outcomes?: ProjectOutcome[];
+  // Optional backdrop for the outcomes band: a photo and an outlined word
+  outcomesImage?: string;
+  outcomesWatermark?: string;
   description: string;
   details: ProjectDetail[];
   visuals?: ProjectVisual[];
@@ -1116,6 +1144,167 @@ const Work =({ onProjectClick }: { onProjectClick: (_p: Project) => void }) => {
       }
     },
     {
+      title: "Once For All: Launching a construction Marketplace",
+      category: "Product Design",
+      image: "/media/ofa-marketplace-screens.webp",
+      tags: ["Marketplace", "Construction", "SaaS"],
+      preview: {
+        metrics: [
+          { value: "£1B", label: "Projects procured" },
+          { value: "14,000+", label: "Suppliers engaged" }
+        ]
+      },
+      heroImage: "/media/ofa-cranes-skyline.webp",
+      heroEffect: 'drift',
+      outcomesImage: "/media/ofa-crane-building.webp",
+      outcomesWatermark: "Marketplace",
+      outcomes: [
+        { prefix: "£", count: 1, suffix: "B", label: "Worth of projects procured since launch", objective: "Change perception" },
+        { count: 14000, suffix: "+", label: "Suppliers engaged", objective: "Enhance visibility" },
+        { count: 150, label: "Work packages published", objective: "Seamless procurement" },
+        { count: 5000, suffix: "+", label: "Invites sent to suppliers", objective: "Optimise engagement" },
+        { value: "Self-adopted", label: "Buyers adopted it without sales support, bringing suppliers onto the platform with them", objective: "Adoption rate" },
+        { value: "“Best in Class”", label: "How the Marketplace was assessed at the sale of the company", objective: "Platform value" }
+      ],
+      description: "Head of Design · Once For All · Supply Chain Management\n\nConstruction runs on its supply chain, but finding, vetting and inviting the right suppliers was slow, manual and opaque. Main contractors were juggling spreadsheets and email chains to fill work packages, while smaller suppliers struggled to be seen at all.\n\nI led a strategic initiative to elevate Once For All's Supply Chain Management offering by launching the Marketplace to its user base. The Marketplace lets buyers publish procurement notices to suppliers and subcontractors already vetted against specific criteria: project needs, customer requirements or company compliance policies. The goal was to help users win more tender bids, increase productivity, beat the skills shortage, maximise profitability and improve supply chain relations.",
+      details: [
+        {
+          title: "Objectives",
+          content: "We set four objectives, each paired with the measures we would use to judge success. Every result in the outcomes above maps back to one of them.",
+          objectives: [
+            { title: "Seamless procurement", image: "/media/ofa-objective-procurement.webp", measures: ["Adoption rate", "Published opportunities"] },
+            { title: "Enhance visibility", image: "/media/ofa-objective-visibility.webp", measures: ["Interaction metrics", "Supplier satisfaction"] },
+            { title: "Optimise engagement", image: "/media/ofa-objective-engagement.webp", measures: ["Interaction metrics", "Bid submission rate"] },
+            { title: "Change perception", image: "/media/ofa-objective-perception.webp", measures: ["Platform value metrics", "Case studies"] }
+          ]
+        },
+        {
+          title: "Research and discovery",
+          content: "The Marketplace had two very different audiences. Buyers (main contractors, surveyors and project managers) needed to fill work packages quickly and compliantly. Suppliers (subcontractors and smaller organisations) needed a fair way to be found and to win work. I got to know both through workshops, interviews, surveys and additional engagements.",
+          visualLayout: 'pair',
+          visuals: [
+            { type: 'image', url: "/media/ofa-users-buyers.webp", caption: "Buyers · Main contractors, surveyors and project managers" },
+            { type: 'image', url: "/media/ofa-users-suppliers.webp", caption: "Suppliers · Subcontractors and smaller organisations" }
+          ],
+          logos: { url: "/media/ofa-client-logos.webp", label: "Buyers we designed with" }
+        },
+        {
+          title: "Synthesis and evidence",
+          content: "Every session was recorded and synthesised. Heatmaps showed where attention really went, and findings were played back to stakeholders as prioritised requirements that shaped the roadmap.",
+          stats: [
+            { count: 22, label: "Usability tests conducted" },
+            { count: 23, label: "Hours of footage analysed" },
+            { count: 540, label: "Highlights gathered" },
+            { count: 110, label: "Insights generated" }
+          ],
+          visualLayout: 'grid',
+          visuals: [
+            { type: 'image', url: "/media/ofa-research-heatmap-navigation.webp", caption: "Where attention went on the portal navigation" },
+            { type: 'image', url: "/media/ofa-research-heatmap-compliance.webp", caption: "Heatmap of the compliance dashboard" },
+            { type: 'image', url: "/media/ofa-research-synthesis.webp", caption: "Findings played back as prioritised requirements" }
+          ]
+        },
+        {
+          title: "Mapping user flows",
+          content: "I mapped requirements across every stage of procurement, from pipeline and expression of interest through RFI, ITT and award to post-award. Mapping user flows then let me visualise each user type's journey end to end. It kept navigation cohesive and surfaced the critical touchpoints for each feature, so we could prioritise and optimise the functionality that mattered most.",
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/ofa-requirements-board.webp",
+              caption: "Requirements mapped across every procurement stage, from pipeline to post-award",
+              effect: 'reveal'
+            },
+            {
+              type: 'image',
+              url: "/media/ofa-user-flows.webp",
+              caption: "Mapping the end-to-end flow for completing a procurement stage",
+              effect: 'reveal'
+            }
+          ]
+        },
+        {
+          title: "From wireframe to final design",
+          content: "Wireframes captured and played back the requirements gathered across multiple workshops, along with wireflows and error scenarios. Testing early at low fidelity kept users focused on content and navigation rather than brand and interaction. The buyer's supplier-matching view shows how far each screen travelled before launch.",
+          visualLayout: 'compare',
+          visuals: [
+            { type: 'image', url: "/media/ofa-compare-wireframe.webp", caption: "Wireframe" },
+            { type: 'image', url: "/media/ofa-objective-procurement.webp", caption: "Final" }
+          ]
+        },
+        {
+          title: "High-fidelity design and prototyping",
+          content: "High-fidelity prototypes gave a realistic preview of the final product, which proved invaluable when playing designs back to users and wider stakeholders. They also built a shared understanding between design, engineering and product. Every flow was designed in English and French, every screen was tested against WCAG AA, and designing the final solution gave me the opportunity to build new components for a new design system.",
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/ofa-hifi-opportunity.webp",
+              caption: "A supplier's view of a published opportunity, with matched work categories",
+              effect: 'tilt'
+            },
+            {
+              type: 'image',
+              url: "/media/ofa-hifi-screens.webp",
+              caption: "Finding, inviting and managing suppliers across the buyer journey",
+              effect: 'tilt'
+            },
+            {
+              type: 'image',
+              url: "/media/ofa-dev-mode-handoff.webp",
+              caption: "Developer handoff in Figma Dev Mode, including the French-language variant",
+              effect: 'drift'
+            }
+          ]
+        },
+        {
+          title: "Testing and refinement",
+          content: "User testing gave us honest insight into user behaviour, preferences and pain points. Prototypes were tested unmoderated in Maze, SUPR-Q surveys measured perceived usability, and individual sessions with buyers helped me optimise flows and prioritise features based on genuine user needs. We kept that loop going for every new feature request after launch, so the product grew organically while staying attuned to users' changing expectations.",
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/ofa-testing-maze-prototype.webp",
+              caption: "Unmoderated prototype testing in Maze",
+              effect: 'tilt'
+            },
+            {
+              type: 'image',
+              url: "/media/ofa-testing-supr-q.webp",
+              caption: "SUPR-Q survey results measuring perceived ease of use",
+              effect: 'reveal'
+            }
+          ]
+        },
+        {
+          title: "Introducing Prime",
+          content: "The components created for the Marketplace became the foundation of Prime, a design system I designed from scratch and rolled out successfully across the organisation. Prime gave every team an end-to-end design language, from brand and foundations to components, patterns and resources, so products across the platform could be built consistently and intuitively.",
+          visualLayout: 'stack',
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/ofa-prime-design-system.webp",
+              caption: "The Prime Design System site: brand, foundations, components and patterns"
+            },
+            {
+              type: 'image',
+              url: "/media/ofa-prime-launch.webp",
+              caption: "Launching Prime to the wider organisation through the Design Team hub"
+            }
+          ]
+        },
+        {
+          title: "Reflection",
+          content: "Looking back, I would incentivise the supplier user base earlier and avoid presenting wireframes to certain audiences. The key learnings: collaboration is key, always prioritise user needs, iterate, iterate, iterate, and take the users with you on the journey.",
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/ofa-marketplace-laptop.webp",
+              caption: "The Marketplace in use: tracking an opportunity from interest to tender response",
+              effect: 'float'
+            }
+          ]
+        }
+      ]
+    },
+    {
       title: "Serendata Insight",
       category: "Enterprise SaaS",
       image: "https://images.squarespace-cdn.com/content/v1/54a68da3e4b0c309d017934f/1773612997494-EMITZN383YFD1ZI1MSN6/image-asset.png?format=500w",
@@ -1159,46 +1348,6 @@ const Work =({ onProjectClick }: { onProjectClick: (_p: Project) => void }) => {
           type: 'image',
           url: "https://images.squarespace-cdn.com/content/v1/54a68da3e4b0c309d017934f/1773613052086-D4L95UKDORG97YBVR61N/image-asset.jpg?format=1500w",
           caption: "Mobile Interface & Learning Modules"
-        }
-      ]
-    },
-    {
-      title: "Zenith Wellbeing",
-      category: "Branding",
-      image: "https://images.squarespace-cdn.com/content/v1/54a68da3e4b0c309d017934f/1773613542750-CR6YHJZKYKT8T38PY4Y2/image-asset.png?format=500w",
-      tags: ["Identity", "Strategy", "Wellness"],
-      description: "Develop a clear and distinctive brand identity with brand DNA for Australian wellbeing start-up Zenith. The brand aims to differentiate the business from its competition, representing an unrivalled yet discrete service.",
-      details: [
-        { title: "Project Goal", content: "Create a visual language that felt both premium and approachable, reflecting the brand's commitment to holistic health and honest, transparent service." },
-        { title: "Responsibilities", content: "Lead Designer, Brand Strategy, Visual Identity, and Digital Presence." },
-        { title: "Outcome", content: "A simplistic combination mark and detailed brand guidelines deck that set the company's vision and overall aesthetic." }
-      ],
-      externalLink: "https://www.nikhannay.com/zenith-wellbeing-lounge",
-      visuals: [
-        {
-          type: 'image',
-          url: "https://images.squarespace-cdn.com/content/v1/54a68da3e4b0c309d017934f/1773613542750-CR6YHJZKYKT8T38PY4Y2/image-asset.png?format=1500w",
-          caption: "Zenith Combination Mark & Brand DNA"
-        }
-      ]
-    },
-    {
-      title: "Digital Platform",
-      category: "Website",
-      image: "https://images.squarespace-cdn.com/content/v1/54a68da3e4b0c309d017934f/1773614988387-QOQYTT9YYGO258UDAM4P/image-asset.png?format=500w",
-      tags: ["Web", "SaaS", "Product"],
-      description: "An easy-to-use Platform to help organisations manage stakeholders, impacts and actions in support of successful, scalable and seamless transformation. The website aimed to showcase the benefits of the Product.",
-      details: [
-        { title: "Project Goal", content: "Showcase the benefits of the Product, highlighting key features whilst introducing the supporting methodology." },
-        { title: "Responsibilities", content: "Lead Designer, Creative Direction, Web Design, and Content Strategy." },
-        { title: "Outcome", content: "A fully-responsive website outlining the SaaS products key features, business benefits and providing access to resources." }
-      ],
-      externalLink: "https://www.nikhannay.com/digital-platform",
-      visuals: [
-        {
-          type: 'image',
-          url: "https://images.squarespace-cdn.com/content/v1/54a68da3e4b0c309d017934f/1773614988387-QOQYTT9YYGO258UDAM4P/image-asset.png?format=1500w",
-          caption: "Platform Marketing Site & Feature Highlights"
         }
       ]
     }
@@ -1779,7 +1928,413 @@ const Footer = () => {
   );
 };
 
+// The case study modal scrolls inside its own panel, so scroll-linked visuals measure against it
+const ModalScrollContext = createContext<RefObject<HTMLDivElement | null> | null>(null);
+
+const CountUp = ({ to, prefix = "", suffix = "" }: { to: number; prefix?: string; suffix?: string }) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-10% 0px" });
+  const reduceMotion = useReducedMotion();
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    if (!inView || reduceMotion) return;
+    const controls = animate(0, to, { duration: 1.8, ease: [0.16, 1, 0.3, 1], onUpdate: setCurrent });
+    return () => controls.stop();
+  }, [inView, reduceMotion, to]);
+
+  const shown = reduceMotion ? to : current;
+  return (
+    <span ref={ref} className="tabular-nums">
+      {prefix}{Math.round(shown).toLocaleString("en-GB")}{suffix}
+    </span>
+  );
+};
+
+const OutcomesBand = ({ outcomes, image, watermark }: { outcomes: ProjectOutcome[]; image?: string; watermark?: string }) => {
+  const counted = outcomes.filter((o) => o.count !== undefined);
+  const statements = outcomes.filter((o) => o.count === undefined);
+
+  return (
+    <section className="relative overflow-hidden rounded-3xl p-8 md:p-12 mb-20 bg-zinc-50 dark:bg-zinc-900 border border-black/5 dark:border-white/10">
+      {image && (
+        <img src={image} alt="" aria-hidden loading="lazy" className="hidden dark:block absolute inset-y-0 right-0 w-1/2 h-full object-cover opacity-30 [mask-image:linear-gradient(to_left,black,transparent)] pointer-events-none" />
+      )}
+      <div aria-hidden className="absolute -top-1/2 -right-1/4 w-[70%] h-[140%] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--accent)_14%,transparent),transparent)] pointer-events-none" />
+      {watermark && (
+        <motion.p
+          aria-hidden
+          initial={{ x: "8%" }}
+          whileInView={{ x: "0%" }}
+          viewport={{ once: true }}
+          transition={{ duration: 2, ease: [0.16, 1, 0.3, 1] }}
+          className="absolute -bottom-[0.22em] left-6 text-[9rem] md:text-[13rem] leading-none font-heading font-light tracking-tight text-transparent [-webkit-text-stroke:1px_rgb(0_0_0/0.07)] dark:[-webkit-text-stroke:1px_rgb(255_255_255/0.1)] whitespace-nowrap pointer-events-none select-none"
+        >
+          {watermark}
+        </motion.p>
+      )}
+      <div className="relative">
+        <p className="text-[11px] font-mono text-accent uppercase tracking-[0.3em] mb-10">Outcomes</p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
+          {counted.map((o, i) => (
+            <motion.div
+              key={o.label}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <p className="text-5xl md:text-6xl font-heading font-light tracking-tight text-black dark:text-white mb-3">
+                <CountUp to={o.count!} prefix={o.prefix} suffix={o.suffix} />
+              </p>
+              <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-snug">{o.label}</p>
+              {o.objective && (
+                <p className="mt-3 text-[10px] font-mono uppercase tracking-[0.15em] text-zinc-500 dark:text-zinc-400">↳ {o.objective}</p>
+              )}
+            </motion.div>
+          ))}
+        </div>
+        {statements.length > 0 && (
+          <div className="mt-12 pt-10 pb-16 md:pb-24 border-t border-black/5 dark:border-white/10 grid md:grid-cols-2 gap-8">
+            {statements.map((o, i) => (
+              <motion.div
+                key={o.label}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.7, delay: 0.3 + i * 0.1, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <p className="text-3xl md:text-4xl font-heading font-light italic text-accent mb-3">{o.value}</p>
+                <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-snug">{o.label}</p>
+                {o.objective && (
+                  <p className="mt-3 text-[10px] font-mono uppercase tracking-[0.15em] text-zinc-500 dark:text-zinc-400">↳ {o.objective}</p>
+                )}
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+const VisualMedia = ({ visual, alt, className = "w-full h-auto block" }: { visual: ProjectVisual; alt: string; className?: string }) =>
+  visual.type === 'video' ? (
+    <div className="aspect-video w-full bg-black">
+      {visual.url.includes('vimeo.com') || visual.url.includes('youtube.com') ? (
+        <iframe
+          src={visual.url}
+          className="w-full h-full"
+          frameBorder="0"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowFullScreen
+          title={visual.caption}
+          loading="lazy"
+        />
+      ) : (
+        <LazyVideo src={visual.url} poster={visual.poster} />
+      )}
+    </div>
+  ) : (
+    <img src={visual.url} alt={alt} className={className} referrerPolicy="no-referrer" loading="lazy" draggable={false} />
+  );
+
+const frameClass = "rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-900 border border-black/5 dark:border-white/10";
+
+// Pointer-driven 3D tilt shared by the tilt and float treatments
+const usePointerTilt = (maxDegrees: number) => {
+  const pointerX = useMotionValue(0.5);
+  const pointerY = useMotionValue(0.5);
+  const rotateX = useSpring(useTransform(pointerY, [0, 1], [maxDegrees, -maxDegrees]), { stiffness: 150, damping: 20 });
+  const rotateY = useSpring(useTransform(pointerX, [0, 1], [-maxDegrees, maxDegrees]), { stiffness: 150, damping: 20 });
+  const glare = useMotionTemplate`radial-gradient(600px circle at ${useTransform(pointerX, (v) => v * 100)}% ${useTransform(pointerY, (v) => v * 100)}%, rgb(255 255 255 / 0.18), transparent 60%)`;
+  const handlers = {
+    onPointerMove: (e: ReactMouseEvent<HTMLDivElement>) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      pointerX.set((e.clientX - rect.left) / rect.width);
+      pointerY.set((e.clientY - rect.top) / rect.height);
+    },
+    onPointerLeave: () => {
+      pointerX.set(0.5);
+      pointerY.set(0.5);
+    },
+  };
+  return { rotateX, rotateY, glare, handlers };
+};
+
+const DriftVisual = ({ visual, alt }: { visual: ProjectVisual; alt: string }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const container = useContext(ModalScrollContext);
+  const { scrollYProgress } = useScroll({ target: ref, container: container ?? undefined, offset: ["start end", "end start"] });
+  // The oversized image glides through its frame as the reader scrolls
+  const y = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+  return (
+    <div ref={ref} className={`${frameClass} aspect-[16/9]`}>
+      <motion.div style={{ y, scale: 1.15 }} className="w-full h-full">
+        <VisualMedia visual={visual} alt={alt} className="w-full h-full object-cover" />
+      </motion.div>
+    </div>
+  );
+};
+
+const RevealVisual = ({ visual, alt }: { visual: ProjectVisual; alt: string }) => (
+  // Wipes in left to right, like the diagram is being drawn
+  <motion.div
+    initial={{ clipPath: "inset(0 100% 0 0 round 16px)" }}
+    whileInView={{ clipPath: "inset(0 0% 0 0 round 16px)" }}
+    viewport={{ once: true, margin: "-15% 0px" }}
+    transition={{ duration: 1.6, ease: [0.65, 0, 0.35, 1] }}
+    className={frameClass}
+  >
+    <VisualMedia visual={visual} alt={alt} />
+  </motion.div>
+);
+
+const TiltVisual = ({ visual, alt, canTilt }: { visual: ProjectVisual; alt: string; canTilt: boolean }) => {
+  const { rotateX, rotateY, glare, handlers } = usePointerTilt(5);
+  return (
+    <motion.div
+      {...(canTilt ? handlers : {})}
+      style={canTilt ? { rotateX, rotateY, transformPerspective: 1200 } : undefined}
+      whileHover={canTilt ? { scale: 1.015 } : undefined}
+      transition={{ type: "spring", stiffness: 200, damping: 20 }}
+      className={`${frameClass} relative shadow-xl shadow-black/10 dark:shadow-black/40`}
+    >
+      <VisualMedia visual={visual} alt={alt} />
+      {canTilt && <motion.div aria-hidden style={{ background: glare }} className="absolute inset-0 pointer-events-none" />}
+    </motion.div>
+  );
+};
+
+const FloatVisual = ({ visual, alt, canTilt }: { visual: ProjectVisual; alt: string; canTilt: boolean }) => {
+  const { rotateX, rotateY, handlers } = usePointerTilt(6);
+  // A transparent product shot: no frame, a soft accent glow, and a slow hover in mid-air
+  return (
+    <div {...(canTilt ? handlers : {})} className="relative py-6">
+      <div aria-hidden className="absolute inset-x-[10%] inset-y-[15%] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--accent)_22%,transparent),transparent)] blur-2xl" />
+      <motion.div
+        animate={{ y: [0, -10, 0] }}
+        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        style={canTilt ? { rotateX, rotateY, transformPerspective: 1400 } : undefined}
+        className="relative"
+      >
+        <VisualMedia visual={visual} alt={alt} className="w-full h-auto block drop-shadow-2xl" />
+      </motion.div>
+    </div>
+  );
+};
+
+const CaseStudyVisual = ({ visual, alt }: { visual: ProjectVisual; alt: string }) => {
+  const reduceMotion = useReducedMotion();
+  const canTilt = typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const effect = visual.type === 'image' && !reduceMotion ? visual.effect : undefined;
+
+  return (
+    <figure className="space-y-6">
+      {effect === 'drift' ? <DriftVisual visual={visual} alt={alt} />
+        : effect === 'reveal' ? <RevealVisual visual={visual} alt={alt} />
+        : effect === 'tilt' ? <TiltVisual visual={visual} alt={alt} canTilt={canTilt} />
+        : effect === 'float' ? <FloatVisual visual={visual} alt={alt} canTilt={canTilt} />
+        : (
+          <div className={`${frameClass} shadow-inner`}>
+            <VisualMedia visual={visual} alt={alt} />
+          </div>
+        )}
+      {visual.caption && (
+        <figcaption className="text-sm text-zinc-500 italic text-center font-heading font-light tracking-wide">{visual.caption}</figcaption>
+      )}
+    </figure>
+  );
+};
+
+// Two overlapping visuals that fan apart as they scroll in, lifting on hover
+const VisualStack = ({ visuals, alt }: { visuals: ProjectVisual[]; alt: string }) => {
+  const reduceMotion = useReducedMotion();
+  const [back, front] = visuals;
+  const card = `${frameClass} shadow-2xl shadow-black/15 dark:shadow-black/50 w-[80%]`;
+  return (
+    <figure className="space-y-6 py-4">
+      <div className="relative">
+        <motion.div
+          initial={reduceMotion ? false : { rotate: 0, x: "12%", opacity: 0 }}
+          whileInView={{ rotate: -3, x: "0%", opacity: 1 }}
+          whileHover={reduceMotion ? undefined : { rotate: -1, y: -8, zIndex: 20 }}
+          viewport={{ once: true, margin: "-15% 0px" }}
+          transition={{ type: "spring", stiffness: 120, damping: 20 }}
+          className={`${card} relative z-0`}
+        >
+          <VisualMedia visual={back} alt={back.caption || alt} />
+        </motion.div>
+        <motion.div
+          initial={reduceMotion ? false : { rotate: 0, x: "-12%", opacity: 0 }}
+          whileInView={{ rotate: 2, x: "0%", opacity: 1 }}
+          whileHover={reduceMotion ? undefined : { rotate: 0, y: -8 }}
+          viewport={{ once: true, margin: "-15% 0px" }}
+          transition={{ type: "spring", stiffness: 120, damping: 20, delay: 0.1 }}
+          className={`${card} relative z-10 ml-auto -mt-[30%]`}
+        >
+          <VisualMedia visual={front} alt={front.caption || alt} />
+        </motion.div>
+      </div>
+      <figcaption className="text-sm text-zinc-500 italic text-center font-heading font-light tracking-wide">
+        {visuals.map((v) => v.caption).filter(Boolean).join(" · ")}
+      </figcaption>
+    </figure>
+  );
+};
+
+// Drag (or use arrow keys) to wipe between two aligned images, e.g. a wireframe and the final design
+const CompareSlider = ({ before, after }: { before: ProjectVisual; after: ProjectVisual }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const inView = useInView(ref, { once: true, margin: "-20% 0px" });
+  const position = useMotionValue(50);
+  const clip = useMotionTemplate`inset(0 ${useTransform(position, (p) => 100 - p)}% 0 0)`;
+  const handleLeft = useMotionTemplate`${position}%`;
+  const [value, setValue] = useState(50);
+  const dragging = useRef(false);
+
+  useEffect(() => position.on("change", (v) => setValue(Math.round(v))), [position]);
+
+  // A gentle sweep on first view shows the handle can move
+  useEffect(() => {
+    if (!inView || reduceMotion) return;
+    const controls = animate(position, [50, 22, 78, 50], { duration: 2.4, ease: "easeInOut", delay: 0.3 });
+    return () => controls.stop();
+  }, [inView, reduceMotion, position]);
+
+  const moveTo = (clientX: number) => {
+    const rect = ref.current?.getBoundingClientRect();
+    if (!rect) return;
+    position.stop();
+    position.set(Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100)));
+  };
+
+  return (
+    <figure className="space-y-6 py-4">
+      <div
+        ref={ref}
+        onPointerDown={(e) => { dragging.current = true; e.currentTarget.setPointerCapture(e.pointerId); moveTo(e.clientX); }}
+        onPointerMove={(e) => dragging.current && moveTo(e.clientX)}
+        onPointerUp={() => { dragging.current = false; }}
+        className={`${frameClass} relative select-none touch-pan-y cursor-ew-resize shadow-xl shadow-black/10 dark:shadow-black/40`}
+      >
+        <VisualMedia visual={after} alt={after.caption || "After"} />
+        <motion.div style={{ clipPath: clip }} className="absolute inset-0">
+          <VisualMedia visual={before} alt={before.caption || "Before"} className="w-full h-full object-cover" />
+        </motion.div>
+        <span className="absolute bottom-4 left-4 px-3 py-1.5 rounded-full bg-black/70 text-white text-[10px] font-mono uppercase tracking-[0.2em] backdrop-blur-md">{before.caption}</span>
+        <span className="absolute bottom-4 right-4 px-3 py-1.5 rounded-full bg-accent text-accent-contrast text-[10px] font-mono uppercase tracking-[0.2em]">{after.caption}</span>
+        <motion.div style={{ left: handleLeft }} className="absolute inset-y-0 -translate-x-1/2 flex items-center pointer-events-none">
+          <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_12px_rgb(0_0_0/0.35)]" />
+          <div
+            role="slider"
+            tabIndex={0}
+            aria-label="Compare wireframe and final design"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={value}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft") position.set(Math.max(0, position.get() - 5));
+              if (e.key === "ArrowRight") position.set(Math.min(100, position.get() + 5));
+            }}
+            className="relative pointer-events-auto w-11 h-11 rounded-full bg-white text-black shadow-xl flex items-center justify-center gap-0.5 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4" />
+          </div>
+        </motion.div>
+      </div>
+      <figcaption className="text-sm text-zinc-500 italic text-center font-heading font-light tracking-wide">
+        Drag to compare the wireframe with the final design
+      </figcaption>
+    </figure>
+  );
+};
+
+const StatRow = ({ stats }: { stats: NonNullable<ProjectDetail["stats"]> }) => (
+  <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-2">
+    {stats.map((stat) => (
+      <div key={stat.label} className="border-l border-accent/40 pl-4">
+        <p className="text-4xl font-heading font-light text-black dark:text-white mb-1">
+          <CountUp to={stat.count} suffix={stat.suffix} />
+        </p>
+        <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-zinc-500 dark:text-zinc-400 leading-snug">{stat.label}</p>
+      </div>
+    ))}
+  </div>
+);
+
+const ObjectiveCards = ({ objectives }: { objectives: NonNullable<ProjectDetail["objectives"]> }) => (
+  <div className="grid sm:grid-cols-2 gap-6 py-4">
+    {objectives.map((objective, i) => (
+      <motion.div
+        key={objective.title}
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-10% 0px" }}
+        transition={{ duration: 0.7, delay: (i % 2) * 0.1, ease: [0.16, 1, 0.3, 1] }}
+        className="group"
+      >
+        <div className={`${frameClass} aspect-[4/3] mb-4`}>
+          <img
+            src={objective.image}
+            alt={objective.title}
+            loading="lazy"
+            className="w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+          />
+        </div>
+        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-accent mb-1">#{i + 1}</p>
+        <p className="text-xl font-heading font-light text-black dark:text-white mb-3">{objective.title}</p>
+        <div className="flex flex-wrap gap-2">
+          {objective.measures.map((measure) => (
+            <span key={measure} className="px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 text-[10px] font-mono uppercase tracking-wider text-zinc-600 dark:text-zinc-400">{measure}</span>
+          ))}
+        </div>
+      </motion.div>
+    ))}
+  </div>
+);
+
+// Light logo artwork on transparent: shown as-is in dark mode, inverted in light mode
+const LogoMarquee = ({ logos }: { logos: NonNullable<ProjectDetail["logos"]> }) => (
+  <div className="py-4">
+    <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400 mb-6">{logos.label}</p>
+    <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]" aria-label={logos.label} role="img">
+      <div className="logo-marquee flex w-max">
+        {[0, 1].map((copy) => (
+          <img key={copy} src={logos.url} alt="" aria-hidden className="h-16 md:h-20 w-auto max-w-none pr-16 opacity-70 invert dark:invert-0" />
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const VisualRow = ({ visuals, alt, columns }: { visuals: ProjectVisual[]; alt: string; columns: 2 | 3 }) => (
+  <div className={`grid gap-4 py-4 ${columns === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+    {visuals.map((visual, i) => (
+      <motion.figure
+        key={visual.url}
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-10% 0px" }}
+        transition={{ duration: 0.7, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
+        className="space-y-3 group"
+      >
+        <div className={`${frameClass} ${columns === 3 ? "aspect-[4/5]" : "aspect-[2/1]"}`}>
+          <VisualMedia visual={visual} alt={visual.caption || alt} className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105" />
+        </div>
+        {visual.caption && (
+          <figcaption className={columns === 2 ? "text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400" : "text-sm text-zinc-500 italic font-heading font-light"}>{visual.caption}</figcaption>
+        )}
+      </motion.figure>
+    ))}
+  </div>
+);
+
 const ProjectModal = ({ project, onClose }: { project: Project | null, onClose: () => void }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
   if (!project) return null;
 
   return (
@@ -1795,9 +2350,11 @@ const ProjectModal = ({ project, onClose }: { project: Project | null, onClose: 
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={{ y: 100, opacity: 0, scale: 0.95 }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
+        ref={scrollRef}
         className="bg-white dark:bg-zinc-950 w-full max-w-6xl max-h-full overflow-y-auto rounded-3xl shadow-2xl"
         onClick={e => e.stopPropagation()}
       >
+        <ModalScrollContext.Provider value={scrollRef}>
         <div className="relative">
           <button 
             onClick={onClose}
@@ -1808,11 +2365,15 @@ const ProjectModal = ({ project, onClose }: { project: Project | null, onClose: 
           </button>
           
           <div className="aspect-[21/9] w-full overflow-hidden">
-            <img 
-              src={project.image} 
+            <motion.img 
+              src={project.heroImage ?? project.image} 
               alt={project.title} 
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"
+              {...(project.heroEffect === 'drift' && !reduceMotion ? {
+                animate: { scale: [1.08, 1.18], x: ["0%", "-3%"], y: ["0%", "-2%"] },
+                transition: { duration: 18, repeat: Infinity, repeatType: "mirror" as const, ease: "easeInOut" },
+              } : {})}
             />
           </div>
           
@@ -1824,6 +2385,47 @@ const ProjectModal = ({ project, onClose }: { project: Project | null, onClose: 
                 <div className="text-xl text-zinc-600 dark:text-zinc-400 leading-relaxed font-light mb-12 whitespace-pre-line">
                   {project.description}
                 </div>
+              </div>
+              <div className="w-full md:w-64 space-y-8">
+                {/* Only shown when there's somewhere to go: an attribution or an external case study */}
+                {(project.attribution || project.externalLink) && (
+                <div>
+                  {project.attribution ? (
+                    <div className="space-y-4">
+                      <p className="text-xs text-zinc-500 italic leading-relaxed">
+                        {project.attribution.text}
+                      </p>
+                      <a 
+                        href={project.attribution.link} 
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between group text-accent hover:text-accent-hover transition-colors font-medium text-sm"
+                      >
+                        {project.attribution.linkText}
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                      </a>
+                    </div>
+                  ) : (
+                    <a 
+                      href={project.externalLink} 
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between group text-black dark:text-white font-medium"
+                    >
+                      View Full Case Study
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </a>
+                  )}
+                </div>
+                )}
+              </div>
+            </div>
+
+            {/* Results lead, full width, before the process story */}
+            {project.outcomes && <OutcomesBand outcomes={project.outcomes} image={project.outcomesImage} watermark={project.outcomesWatermark} />}
+
+            <div className="md:pr-[19rem]">
+              <div>
                 
                 {project.pullQuote && (
                   <div className="mb-20 p-8 md:p-12 bg-black/[0.02] dark:bg-white/[0.02] rounded-3xl border-l-4 border-accent relative italic">
@@ -1843,44 +2445,24 @@ const ProjectModal = ({ project, onClose }: { project: Project | null, onClose: 
                       </div>
 
                       {/* Woven Visuals */}
+                      {detail.stats && <StatRow stats={detail.stats} />}
+                      {detail.objectives && <ObjectiveCards objectives={detail.objectives} />}
                       {detail.visuals && detail.visuals.length > 0 && (
-                        <div className="space-y-12 py-4">
-                          {detail.visuals.map((visual, vi) => (
-                            <div key={vi} className="space-y-6">
-                              <div className="rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-900 border border-black/5 dark:border-white/10 shadow-inner">
-                                {visual.type === 'video' ? (
-                                  <div className="aspect-video w-full bg-black">
-                                    {visual.url.includes('vimeo.com') || visual.url.includes('youtube.com') ? (
-                                      <iframe 
-                                        src={visual.url} 
-                                        className="w-full h-full" 
-                                        frameBorder="0" 
-                                        allow="autoplay; fullscreen; picture-in-picture" 
-                                        allowFullScreen
-                                        title={visual.caption}
-                                        loading="lazy"
-                                      />
-                                    ) : (
-                                      <LazyVideo src={visual.url} poster={visual.poster} />
-                                    )}
-                                  </div>
-                                ) : (
-                                  <img 
-                                    src={visual.url} 
-                                    alt={visual.caption || project.title} 
-                                    className="w-full h-auto block"
-                                    referrerPolicy="no-referrer"
-                                    loading="lazy"
-                                  />
-                                )}
-                              </div>
-                              {visual.caption && (
-                                <p className="text-sm text-zinc-500 italic text-center font-heading font-light tracking-wide">{visual.caption}</p>
-                              )}
-                            </div>
-                          ))}
-                        </div>
+                        detail.visualLayout === 'stack' && detail.visuals.length === 2 ? (
+                          <VisualStack visuals={detail.visuals} alt={project.title} />
+                        ) : detail.visualLayout === 'compare' && detail.visuals.length === 2 ? (
+                          <CompareSlider before={detail.visuals[0]} after={detail.visuals[1]} />
+                        ) : detail.visualLayout === 'grid' || detail.visualLayout === 'pair' ? (
+                          <VisualRow visuals={detail.visuals} alt={project.title} columns={detail.visualLayout === 'grid' ? 3 : 2} />
+                        ) : (
+                          <div className="space-y-12 py-4">
+                            {detail.visuals.map((visual, vi) => (
+                              <CaseStudyVisual key={vi} visual={visual} alt={visual.caption || project.title} />
+                            ))}
+                          </div>
+                        )
                       )}
+                      {detail.logos && <LogoMarquee logos={detail.logos} />}
                     </div>
                   ))}
                 </div>
@@ -1932,48 +2514,10 @@ const ProjectModal = ({ project, onClose }: { project: Project | null, onClose: 
                 )}
               </div>
               
-              <div className="w-full md:w-64 space-y-8">
-                <div>
-                  <h4 className="text-xs font-mono text-zinc-400 uppercase tracking-widest mb-4">Technologies</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {project.tags.map((tag: string) => (
-                      <span key={tag} className="px-3 py-1 rounded-full bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 text-[10px] text-zinc-500 font-mono uppercase tracking-wider">{tag}</span>
-                    ))}
-                  </div>
-                </div>
-                
-                <div className="pt-8 border-t border-black/5 dark:border-white/10">
-                  {project.attribution ? (
-                    <div className="space-y-4">
-                      <p className="text-xs text-zinc-500 italic leading-relaxed">
-                        {project.attribution.text}
-                      </p>
-                      <a 
-                        href={project.attribution.link} 
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-between group text-accent hover:text-accent-hover transition-colors font-medium text-sm"
-                      >
-                        {project.attribution.linkText}
-                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                      </a>
-                    </div>
-                  ) : (
-                    <a 
-                      href={project.externalLink || "#"} 
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between group text-black dark:text-white font-medium"
-                    >
-                      View Full Case Study
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </a>
-                  )}
-                </div>
-              </div>
             </div>
           </div>
         </div>
+        </ModalScrollContext.Provider>
       </motion.div>
     </motion.div>
   );

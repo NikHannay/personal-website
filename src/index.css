@@ -138,3 +138,12 @@
   from { background-position: 0% 0; }
   to { background-position: -300% 0; }
 }
+
+/* Case study logo strip: two copies side by side, sliding one copy's width */
+@media (prefers-reduced-motion: no-preference) {
+  .logo-marquee { animation: logo-marquee 40s linear infinite; }
+}
+@keyframes logo-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}

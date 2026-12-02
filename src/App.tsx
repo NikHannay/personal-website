@@ -1433,7 +1433,7 @@ const Work =({ onProjectClick }: { onProjectClick: (_p: Project) => void }) => {
     {
       title: "McLaren: The Learning Hub",
       category: "Product Design",
-      image: "/media/mc-home.webp",
+      image: "/media/mc-cover.webp",
       tags: ["EdTech", "UX", "Mobile"],
       preview: {
         metrics: [

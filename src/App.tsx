@@ -1045,7 +1045,7 @@ const ProjectCard = ({ title, category, image, tags, preview, onClick, index }: 
   );
 };
 
-const SITE_TITLE = "Nik Hannay • Head of Design";
+const SITE_TITLE = "Nik Hannay • Head of Design Systems";
 
 const projectFromPath = (path: string) => {
   const slug = path.match(/^\/work\/([^/]+)\/?$/)?.[1];
@@ -1068,7 +1068,7 @@ const PROJECTS: Project[] = [
         { value: "100k+", label: "Component reuses" }
       ]
     },
-    description: "Design Director · National Australia Bank · Digital, Data & AI\n\nWhen I joined the Elevate design system program at NAB, the scale of the problem was immediately clear. Across one of Australia's largest banks, serving 8.5 million customers, product teams had been solving the same design problems independently for years. The result was 65 distinct onboarding pathways, several component libraries (some nearly a decade old), and a design environment where a single change to a progress indicator could take days to resolve across dozens of files. Inconsistency wasn't just a craft problem. In a regulated financial environment, it was a compliance risk.\n\nThe strategic directive from our Chief Design Officer was simple: one way to do any one thing. My role was to make that real.",
+    description: "Head of Design Systems · National Australia Bank · Digital, Data & AI\n\nWhen I joined the Elevate design system program at NAB, the scale of the problem was immediately clear. Across one of Australia's largest banks, serving 8.5 million customers, product teams had been solving the same design problems independently for years. The result was 65 distinct onboarding pathways, several component libraries (some nearly a decade old), and a design environment where a single change to a progress indicator could take days to resolve across dozens of files. Inconsistency wasn't just a craft problem. In a regulated financial environment, it was a compliance risk.\n\nThe strategic directive from our Chief Design Officer was simple: one way to do any one thing. My role was to make that real.",
     details: [
       { 
         title: "Building Elevate", 
@@ -1648,7 +1648,7 @@ const Experience = () => {
                 Industries
               </h4>
               <div className="flex flex-wrap gap-2">
-                {["Automotive", "Construction", "Defence", "Energy", "Music", "Sport"].map(industry => (
+                {["Automotive", "Banking", "Construction", "Defence", "Energy", "Music", "Sport"].map(industry => (
                   <span key={industry} className="px-3 py-1 rounded-full bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 text-[10px] text-zinc-500 font-mono uppercase tracking-wider">{industry}</span>
                 ))}
               </div>

@@ -1307,26 +1307,126 @@ const Work =({ onProjectClick }: { onProjectClick: (_p: Project) => void }) => {
     {
       title: "Serendata Insight",
       category: "Enterprise SaaS",
-      image: "https://images.squarespace-cdn.com/content/v1/54a68da3e4b0c309d017934f/1773612997494-EMITZN383YFD1ZI1MSN6/image-asset.png?format=500w",
-      tags: ["SaaS", "Branding", "AI"],
-      preview: { metrics: [{ value: "15+", label: "Enterprise clients" }] },
-      description: "Serendata Insight is a comprehensive SaaS platform designed to provide deep analytics and strategic insights for enterprise clients. The project involved creating a cohesive brand identity, mapping complex user flows, and crafting a high-performance UI that handles massive data sets with ease.",
-      details: [
-        { title: "Project Goal", content: "To build a robust, AI-enabled SaaS product that simplifies data analysis for non-technical stakeholders while providing advanced tools for data scientists." },
-        { title: "Responsibilities", content: "Product Strategy, Brand Identity, UI/UX Design, Design System Architecture, and Front-end Oversight." },
-        { title: "Outcome", content: "Launched successfully with 15+ enterprise clients in the first quarter, significantly reducing the time-to-insight for their strategic teams." }
+      image: "/media/sd-product-ui.webp",
+      tags: ["SaaS", "Branding", "Data"],
+      preview: {
+        metrics: [
+          { value: "4", label: "Beta clients" },
+          { value: "124", label: "Published screens" }
+        ]
+      },
+      heroImage: "/media/sd-mobile.webp",
+      heroEffect: 'drift',
+      outcomesImage: "/media/sd-closing.webp",
+      outcomesWatermark: "Insight",
+      outcomes: [
+        { count: 4, label: "Successful beta clients", objective: "Simpler, smarter delivery" },
+        { count: 124, label: "Published screens", objective: "Single source of truth" },
+        { count: 18, label: "Component types", objective: "Design system" },
+        { count: 7, label: "Established patterns", objective: "Design system" },
+        { value: "Funded", label: "Approved for the next round of funding", objective: "Business case" },
+        { value: "A new USP", label: "Gave a consulting firm a unique selling point, revolutionising how it delivers change", objective: "Continuous improvement" }
       ],
-      externalLink: "https://www.nikhannay.com/serendata-insight",
-      visuals: [
+      description: "Brand, web and product design · Serendata, part of the Sysdoc Group · Launched September 2021\n\nLarge transformation programmes were being run across sprawling, disconnected spreadsheets. Change consultants spent their days copying data between Excel and PowerPoint, and key insight only surfaced once things had started to go wrong.\n\nSerendata set out to change that. I took the business from a blank page to launch: the brand, the website and Insight, a data-rich platform that monitors how change is being received. Insight gives teams a single source of truth, and its insight engine recommends decisions based on the data captured.",
+      details: [
         {
-          type: 'video',
-          url: "https://player.vimeo.com/video/1067984423?h=8f9a7b6c5d&autoplay=1&loop=1&background=1",
-          caption: "Insight Product Walkthrough"
+          title: "Project goals",
+          content: "Enable Sysdoc consultants to work in a simpler, smarter way to deliver change programmes. Remove the need for spreadsheet maintenance during delivery and provide significant insights instead. Capture and benchmark data for future use, creating opportunities for continuous improvement."
         },
         {
-          type: 'image',
-          url: "https://images.squarespace-cdn.com/content/v1/54a68da3e4b0c309d017934f/1773612997494-EMITZN383YFD1ZI1MSN6/image-asset.png?format=1500w",
-          caption: "Dashboard Overview & Data Visualization"
+          title: "Creating a brand",
+          content: "The Serendata logo is a minimalist combination mark, crisp and efficient. Its accent is made up of multiple data points forming a target, representing the process of identifying insights from multiple sources. The primary palette captures the excitement of what data can do when used intelligently, and the clean, timeless sans serif uses two weights to emphasise a data-focused organisation.",
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/sd-brand-guidelines.webp",
+              caption: "Brand guidelines: logo, colour, values, photography and applications",
+              effect: 'drift'
+            }
+          ]
+        },
+        {
+          title: "Meet the target audience",
+          content: "I identified and created five key personas, from C-suite to change analyst, summarising each user's needs, frustrations, goals and current tools. Focusing on a small set of distinct people helped the whole product team build empathy for who we were designing for, and stopped us trying to design for everyone.",
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/sd-personas.webp",
+              caption: "Five personas, from CEO and Transformation Director to Change Analyst",
+              effect: 'tilt'
+            }
+          ]
+        },
+        {
+          title: "Wireframing the solution",
+          content: "Wireframes captured and played back the initial requirements gathered across multiple workshops. Early testing drove key insights, keeping users focused on content and navigation rather than brand and interaction.",
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/sd-wireframes.webp",
+              caption: "Wireframes for change impact capture and the project dashboard",
+              effect: 'tilt'
+            }
+          ]
+        },
+        {
+          title: "Mapping user flows",
+          content: "Mapping user flows helped optimise the overall navigation, while highlighting opportunities for improvement. They also became a useful way to communicate with project stakeholders and developers.",
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/sd-user-flows.webp",
+              caption: "The Change Analyst's journey, from project dashboard to impacts, actions and reporting",
+              effect: 'reveal'
+            }
+          ]
+        },
+        {
+          title: "Crafting the UI",
+          content: "The core UI is built from three layers: foundations, components and patterns. Each reflects the brand and its design principles of clean, authentic and distinct, with heavy consideration given to accessibility for a global, engaging end-to-end experience.",
+          visualLayout: 'stack',
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/sd-final-screens.webp",
+              caption: "Programme overview and stakeholder sentiment"
+            },
+            {
+              type: 'image',
+              url: "/media/sd-product-ui.webp",
+              caption: "Insight's dashboards for impacts, stakeholders and programmes"
+            }
+          ]
+        },
+        {
+          title: "Building a design system",
+          content: "Foundations, components and patterns were documented in a single system, from colour and typography with accessibility guidance through to every button state. It let a small team ship a large, consistent product quickly.",
+          stats: [
+            { count: 18, label: "Component types" },
+            { count: 7, label: "Established patterns" },
+            { count: 124, label: "Published screens" },
+            { count: 5, label: "Personas designed for" }
+          ],
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/sd-design-system.webp",
+              caption: "Components, colour palette and typography in the Insight design system",
+              effect: 'reveal'
+            }
+          ]
+        },
+        {
+          title: "Launching Insight",
+          content: "The first challenge in designing Serendata's web app and website was bringing the new brand to life, balancing style with a sleek, efficient experience. The second was organising all of Insight's foundations, components and patterns into a product that felt seamless and intuitive.",
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/sd-website.webp",
+              caption: "The Serendata website, launched alongside Insight",
+              effect: 'tilt'
+            }
+          ]
         }
       ]
     },

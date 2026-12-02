@@ -7,7 +7,7 @@
  * Nik Hannay - Portfolio 
  * Entry Point
  */
-import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useSpring, useReducedMotion, useMotionTemplate, useIsPresent, animate, easeOut } from "motion/react";
+import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useSpring, useReducedMotion, useMotionTemplate, useIsPresent, useInView, animate, easeOut } from "motion/react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -26,7 +26,7 @@ import {
 } from "@untitledui/icons";
 // Untitled UI has no brand logos or quote mark, so these stay on Lucide
 import { Linkedin, Quote } from "lucide-react";
-import { Fragment, useRef, useState, useEffect, createContext, useContext, type MouseEvent as ReactMouseEvent } from "react";
+import { Fragment, useRef, useState, useEffect, createContext, useContext, type MouseEvent as ReactMouseEvent, type RefObject } from "react";
 
 import { MeshGradient } from "@paper-design/shaders-react";
 import { LiquidMetalButton } from "./components/LiquidMetalButton";
@@ -344,11 +344,14 @@ const ThinkingSpark = () => (
   </motion.svg>
 );
 
-const Hero = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
+// The accent glow, ripples and cursor that follow the pointer around a section.
+// Touch screens have no hover, so it rests at `rest` (fractions of the section) until a finger moves it.
+const CursorEffect = ({ containerRef, rest, className = "" }: { containerRef: RefObject<HTMLElement | null>; rest: { x: number; y: number }; className?: string }) => {
   const { theme } = useTheme();
   const reduceMotion = useReducedMotion();
   const [cursorMode, setCursorMode] = useState<CursorMode>("pulse");
+  // Ripples only animate while the section is near the viewport
+  const inView = useInView(containerRef, { margin: "200px" });
   
   const isTouch = useRef(
     typeof window !== 'undefined' && window.matchMedia("(hover: none)").matches
@@ -360,21 +363,12 @@ const Hero = () => {
   const springX = useSpring(mouseX, { stiffness: 100, damping: 25 });
   const springY = useSpring(mouseY, { stiffness: 100, damping: 25 });
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end start"]
-  });
-
-  const y = useTransform(scrollYProgress, [0, 1], [0, 200]);
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
-
   useEffect(() => {
     const section = containerRef.current;
 
-    // Touch screens have no hover, so rest the effect in view until a finger moves it
     if (isTouch.current && section) {
-      mouseX.set(section.clientWidth * 0.75);
-      mouseY.set(section.clientHeight * 0.22);
+      mouseX.set(section.clientWidth * rest.x);
+      mouseY.set(section.clientHeight * rest.y);
     }
 
     const moveTo = (clientX: number, clientY: number) => {
@@ -397,7 +391,7 @@ const Hero = () => {
       window.removeEventListener("touchstart", handleTouch);
       window.removeEventListener("touchmove", handleTouch);
     };
-  }, [mouseX, mouseY]);
+  }, [containerRef, mouseX, mouseY, rest.x, rest.y]);
 
   useEffect(() => {
     if (reduceMotion) return;
@@ -415,6 +409,128 @@ const Hero = () => {
   }, [reduceMotion]);
 
   return (
+    <div className={`absolute inset-0 z-10 pointer-events-none overflow-hidden ${className}`}>
+      {/* The main glow */}
+      <motion.div 
+        className="absolute w-[600px] h-[600px] rounded-full"
+        style={{ 
+          x: springX, 
+          y: springY,
+          left: -300,
+          top: -300,
+          background: theme === 'dark' 
+            ? 'radial-gradient(circle, color-mix(in srgb, var(--color-accent) 30%, transparent) 0%, transparent 70%)' 
+            : 'radial-gradient(circle, color-mix(in srgb, var(--color-accent) 20%, transparent) 0%, transparent 70%)',
+        }}
+      />
+
+      {/* Ripple Rings */}
+      <AnimatePresence>
+      {cursorMode === "pulse" && inView && [0, 1, 2].map((i) => (
+        <motion.div
+          key={i}
+          exit={{ opacity: 0, transition: { duration: 0.3 } }}
+          className="absolute rounded-full border border-accent/30 dark:border-accent/40"
+          style={{
+            x: springX,
+            y: springY,
+            left: 0,
+            top: 0,
+            translateX: "-50%",
+            translateY: "-50%",
+          }}
+          animate={{
+            width: [0, 600],
+            height: [0, 600],
+            opacity: [0.6, 0],
+          }}
+          transition={{
+            duration: 4,
+            repeat: Infinity,
+            delay: i * 1.3,
+            ease: "easeOut",
+          }}
+        />
+      ))}
+      </AnimatePresence>
+
+      {/* Cursor Core: pulse dot, FigJam wave, or Claude thinking */}
+      <AnimatePresence mode="wait">
+        {cursorMode === "pulse" && (
+          <motion.div 
+            key="pulse"
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0 }}
+            className="absolute w-2 h-2 rounded-full bg-accent shadow-[0_0_15px_color-mix(in_srgb,var(--color-accent)_80%,transparent)]"
+            style={{ 
+              x: springX, 
+              y: springY,
+              left: -4,
+              top: -4,
+            }}
+          />
+        )}
+        {cursorMode === "wave" && (
+          <motion.div
+            key="wave"
+            initial={{ opacity: 0, scale: 0.4 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.4 }}
+            transition={{ type: "spring", stiffness: 400, damping: 20 }}
+            className="absolute"
+            style={{ x: springX, y: springY, left: 0, top: 0, translateX: "-50%", translateY: "-50%" }}
+          >
+            <motion.span
+              role="img"
+              aria-label="Waving hand"
+              className="block text-[32px] leading-none select-none"
+              style={{ transformOrigin: "70% 70%" }}
+              animate={{ rotate: [0, 14, -8, 14, -4, 10, 0] }}
+              transition={{ duration: 1.1, repeat: 1, ease: "easeInOut" }}
+            >
+              👋
+            </motion.span>
+          </motion.div>
+        )}
+        {cursorMode === "thinking" && (
+          <motion.div
+            key="thinking"
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.6 }}
+            transition={{ type: "spring", stiffness: 400, damping: 24 }}
+            className="absolute flex items-center gap-2"
+            style={{ x: springX, y: springY, left: -14, top: -14 }}
+          >
+            <ThinkingSpark />
+            <motion.span
+              className="text-sm font-medium bg-[linear-gradient(90deg,var(--color-zinc-400)_0%,var(--color-zinc-800)_50%,var(--color-zinc-400)_100%)] dark:bg-[linear-gradient(90deg,var(--color-zinc-500)_0%,var(--color-zinc-100)_50%,var(--color-zinc-500)_100%)] bg-[length:200%_100%] bg-clip-text text-transparent"
+              animate={{ backgroundPosition: ["100% 0%", "-100% 0%"] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: "linear" }}
+            >
+              Thinking
+            </motion.span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+const Hero = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end start"]
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], [0, 200]);
+  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+
+  return (
     <motion.section 
       ref={containerRef} 
       initial={{ opacity: 0 }}
@@ -429,113 +545,7 @@ const Hero = () => {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.03)_1px,transparent_1px)] dark:bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:40px_40px]" />
       </div>
 
-      {/* Interactive Ripple Blob */}
-      <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden">
-        {/* The main glow */}
-        <motion.div 
-          className="absolute w-[600px] h-[600px] rounded-full"
-          style={{ 
-            x: springX, 
-            y: springY,
-            left: -300,
-            top: -300,
-            background: theme === 'dark' 
-              ? 'radial-gradient(circle, color-mix(in srgb, var(--color-accent) 30%, transparent) 0%, transparent 70%)' 
-              : 'radial-gradient(circle, color-mix(in srgb, var(--color-accent) 20%, transparent) 0%, transparent 70%)',
-          }}
-        />
-
-        {/* Ripple Rings */}
-        <AnimatePresence>
-        {cursorMode === "pulse" && [0, 1, 2].map((i) => (
-          <motion.div
-            key={i}
-            exit={{ opacity: 0, transition: { duration: 0.3 } }}
-            className="absolute rounded-full border border-accent/30 dark:border-accent/40"
-            style={{
-              x: springX,
-              y: springY,
-              left: 0,
-              top: 0,
-              translateX: "-50%",
-              translateY: "-50%",
-            }}
-            animate={{
-              width: [0, 600],
-              height: [0, 600],
-              opacity: [0.6, 0],
-            }}
-            transition={{
-              duration: 4,
-              repeat: Infinity,
-              delay: i * 1.3,
-              ease: "easeOut",
-            }}
-          />
-        ))}
-        </AnimatePresence>
-
-        {/* Cursor Core: pulse dot, FigJam wave, or Claude thinking */}
-        <AnimatePresence mode="wait">
-          {cursorMode === "pulse" && (
-            <motion.div 
-              key="pulse"
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0 }}
-              className="absolute w-2 h-2 rounded-full bg-accent shadow-[0_0_15px_color-mix(in_srgb,var(--color-accent)_80%,transparent)]"
-              style={{ 
-                x: springX, 
-                y: springY,
-                left: -4,
-                top: -4,
-              }}
-            />
-          )}
-          {cursorMode === "wave" && (
-            <motion.div
-              key="wave"
-              initial={{ opacity: 0, scale: 0.4 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.4 }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
-              className="absolute"
-              style={{ x: springX, y: springY, left: 0, top: 0, translateX: "-50%", translateY: "-50%" }}
-            >
-              <motion.span
-                role="img"
-                aria-label="Waving hand"
-                className="block text-[32px] leading-none select-none"
-                style={{ transformOrigin: "70% 70%" }}
-                animate={{ rotate: [0, 14, -8, 14, -4, 10, 0] }}
-                transition={{ duration: 1.1, repeat: 1, ease: "easeInOut" }}
-              >
-                👋
-              </motion.span>
-            </motion.div>
-          )}
-          {cursorMode === "thinking" && (
-            <motion.div
-              key="thinking"
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.6 }}
-              transition={{ type: "spring", stiffness: 400, damping: 24 }}
-              className="absolute flex items-center gap-2"
-              style={{ x: springX, y: springY, left: -14, top: -14 }}
-            >
-              <ThinkingSpark />
-              <motion.span
-                className="text-sm font-medium bg-[linear-gradient(90deg,var(--color-zinc-400)_0%,var(--color-zinc-800)_50%,var(--color-zinc-400)_100%)] dark:bg-[linear-gradient(90deg,var(--color-zinc-500)_0%,var(--color-zinc-100)_50%,var(--color-zinc-500)_100%)] bg-[length:200%_100%] bg-clip-text text-transparent"
-                animate={{ backgroundPosition: ["100% 0%", "-100% 0%"] }}
-                transition={{ duration: 1.6, repeat: Infinity, ease: "linear" }}
-              >
-                Thinking
-              </motion.span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+      <CursorEffect containerRef={containerRef} rest={{ x: 0.75, y: 0.22 }} />
 
       <motion.div 
         style={{ y, opacity }}
@@ -1712,11 +1722,15 @@ const MelbourneTime = () => {
 };
 
 const Footer = () => {
+  const footerRef = useRef<HTMLElement>(null);
+
   return (
-    <footer id="contact" className="py-20 bg-white dark:bg-black relative overflow-hidden">
+    <footer ref={footerRef} id="contact" className="py-20 bg-white dark:bg-black relative overflow-hidden">
       <div className="absolute bottom-0 right-0 w-[70%] h-[70%] bg-[radial-gradient(closest-side,rgba(79,70,229,0.08),transparent)] -z-10" />
+      {/* Same pointer effect as the hero, resting by the "Let's build the future" heading on touch screens; the top edge is feathered so the glow never shows a hard line where the footer starts */}
+      <CursorEffect containerRef={footerRef} rest={{ x: 0.7, y: 0.2 }} className="[mask-image:linear-gradient(to_bottom,transparent,black_25%)]" />
       
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="relative z-20 max-w-7xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}

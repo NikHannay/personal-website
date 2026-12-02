@@ -1431,25 +1431,91 @@ const Work =({ onProjectClick }: { onProjectClick: (_p: Project) => void }) => {
       ]
     },
     {
-      title: "The Learning Hub",
+      title: "McLaren: The Learning Hub",
       category: "Product Design",
-      image: "https://images.squarespace-cdn.com/content/v1/54a68da3e4b0c309d017934f/1773613052086-D4L95UKDORG97YBVR61N/image-asset.jpg?format=500w",
+      image: "/media/mc-home.webp",
       tags: ["EdTech", "UX", "Mobile"],
-      preview: { metrics: [{ value: "+55%", label: "Completion rate" }] },
-      description: "A mobile-ready online learning platform called The Learning Hub, enabling employees to access resources from multiple sources, complete personal capability assessments and connect with mentors within the business.",
-      details: [
-        { title: "Project Goal", content: "Shift the companies workplace culture towards modern ways of working. Improve visibility of the companies learning offerings and encourage employees to take ownership of their own careers." },
-        { title: "Responsibilities", content: "Lead Designer, Mobile UX Design, Gamification Strategy, and User Research." },
-        { title: "Outcome", content: "Completion rates increased by 55% within the first 6 months of rollout, significantly improving the employment offering." }
+      preview: {
+        metrics: [
+          { value: "Winner", label: "Personnel Today 2018" },
+          { value: "+55%", label: "Completion rate" }
+        ]
+      },
+      heroImage: "/media/mc-hero.webp",
+      heroEffect: 'drift',
+      outcomesImage: "/media/mc-hero.webp",
+      outcomesWatermark: "Learning",
+      outcomes: [
+        { prefix: "+", count: 55, suffix: "%", label: "Increase in completion rates within six months of rollout", objective: "Improve visibility of learning" },
+        { count: 70, suffix: "%", label: "Of employees felt responsible for their own career within eight weeks, up from 67%", objective: "Ownership of careers" },
+        { prefix: "+", count: 5, suffix: "%", label: "More employees felt they had the right opportunities to learn and grow", objective: "Modern ways of learning" },
+        { count: 100, suffix: "%", label: "Of managers on the Management Excellence Programme said it would help them perform better", objective: "Stronger leadership" },
+        { value: "Winner", label: "Excellence in Learning and Development, Personnel Today Awards 2018", objective: "Industry recognition" }
       ],
-      externalLink: "https://www.nikhannay.com/learning-hub",
-      visuals: [
+      description: "Lead Designer · McLaren Group · Learning and development\n\nMcLaren had always invested in learning, but its own people analytics showed that a traditional approach wasn't delivering the results it wanted. Its research found that personal development was the most important employment factor for 18 to 34 year olds, exactly the talent McLaren needed for its pipeline.\n\nI led the design of The Learning Hub, launched as the McLaren Learning Campus: a mobile-ready platform where employees across every McLaren business can find learning from multiple sources, complete personal capability assessments and connect with mentors. It went on to win the Excellence in Learning and Development Award at the Personnel Today Awards 2018.",
+      details: [
         {
-          type: 'image',
-          url: "https://images.squarespace-cdn.com/content/v1/54a68da3e4b0c309d017934f/1773613052086-D4L95UKDORG97YBVR61N/image-asset.jpg?format=1500w",
-          caption: "Mobile Interface & Learning Modules"
+          title: "Project goals",
+          content: "Shift McLaren's workplace culture towards modern ways of learning. Improve the visibility of everything the business offers, across a global, distributed workforce. And encourage employees to take ownership of their own careers, rather than waiting for development to be handed to them."
+        },
+        {
+          title: "One campus for every McLaren business",
+          content: "McLaren is several businesses under one roof: the Technology Group, F1 Racing, Applied Technologies and Marketing, plus its STEM outreach. The Hub gives each a home of its own within one shared experience, with a programme catalogue, programmes people have registered interest in, and search across everything. It works on any device, wherever and whenever suits the employee.",
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/mc-landing.webp",
+              caption: "The Learning Hub home: every McLaren business, registered programmes and the programme catalogue",
+              effect: 'tilt'
+            }
+          ]
+        },
+        {
+          title: "Learning from the people who do it",
+          content: "Each business area introduces itself through video and staff profiles, and a dedicated mentoring section lets employees gain insight directly from McLaren's business leaders. Real-time discussion and social learning connect people who would otherwise never meet, so knowledge travels across teams and sites.",
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/mc-f1-page.webp",
+              caption: "The F1 Racing area: video introductions, staff profiles, quick links and FAQs",
+              effect: 'reveal'
+            }
+          ]
+        },
+        {
+          title: "Blended learning in every programme",
+          content: "Each programme page brings online and in-person learning together: a video overview, recommended modules to work through at your own pace, and face-to-face workshops that can be booked straight from the page. People can start on their phone between meetings and finish in a workshop with their peers.",
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/mc-programme-page.webp",
+              caption: "A programme page: video overview, recommended modules and bookable face-to-face workshops",
+              effect: 'tilt'
+            }
+          ]
+        },
+        {
+          title: "Management Excellence Programme",
+          content: "Programmes like Management Excellence bring together objectives, content and a personal capability assessment. Completing the assessment generates a report that maps strengths across areas such as managing self, team management, problem solving and managing change, with clear next steps to discuss with a line manager.",
+          visuals: [
+            {
+              type: 'image',
+              url: "/media/mc-management-programme.webp",
+              caption: "A programme page with its objectives and the generated capability report",
+              effect: 'tilt'
+            }
+          ]
+        },
+        {
+          title: "My role",
+          content: "As Lead Designer I owned the experience end to end: user research with employees across the business, the mobile UX, the gamification strategy that encouraged people to keep progressing, and the interface itself, from the campus home to programme pages and assessment reports."
         }
-      ]
+      ],
+      attribution: {
+        text: "This work won the Excellence in Learning and Development Award at the Personnel Today Awards 2018.",
+        link: "https://www.personneltoday.com/hr/personnel-today-awards-2018-excellence-in-learning-and-development/",
+        linkText: "Read the award write-up"
+      }
     }
   ];
 

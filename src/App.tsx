@@ -1565,22 +1565,35 @@ const Footer = () => {
 // The case study modal scrolls inside its own panel, so scroll-linked visuals measure against it
 const ModalScrollContext = createContext<RefObject<HTMLDivElement | null> | null>(null);
 
+// The real figure is always in the page: screen readers and crawlers get it from the visually hidden copy,
+// and the visible number only drops to zero (to count back up) once we know it's waiting off screen.
+// Before, the number sat at zero until scrolled into view, so anything that doesn't scroll read "0%".
 const CountUp = ({ to, prefix = "", suffix = "" }: { to: number; prefix?: string; suffix?: string }) => {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-10% 0px" });
   const reduceMotion = useReducedMotion();
-  const [current, setCurrent] = useState(0);
+  const [current, setCurrent] = useState(to);
+  const armed = useRef(false);
+
+  // Off screen on first render: reset to zero so it can count up when it arrives
+  useEffect(() => {
+    if (reduceMotion || inView || armed.current) return;
+    armed.current = true;
+    setCurrent(0);
+    // Only on mount; later changes are handled by the count below
+  }, []);
 
   useEffect(() => {
-    if (!inView || reduceMotion) return;
+    if (!inView || reduceMotion || !armed.current) return;
     const controls = animate(0, to, { duration: 1.8, ease: [0.16, 1, 0.3, 1], onUpdate: setCurrent });
     return () => controls.stop();
   }, [inView, reduceMotion, to]);
 
-  const shown = reduceMotion ? to : current;
+  const format = (n: number) => `${prefix}${Math.round(n).toLocaleString("en-GB")}${suffix}`;
   return (
     <span ref={ref} className="tabular-nums">
-      {prefix}{Math.round(shown).toLocaleString("en-GB")}{suffix}
+      <span className="sr-only">{format(to)}</span>
+      <span aria-hidden="true">{format(reduceMotion ? to : current)}</span>
     </span>
   );
 };

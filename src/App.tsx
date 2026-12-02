@@ -127,7 +127,9 @@ const Navbar = () => {
   }, []);
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "bg-white/80 dark:bg-black/80 backdrop-blur-xl border-b border-black/5 dark:border-white/10 py-3" : "bg-transparent py-6"}`}>
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "py-3" : "py-6"}`}>
+      {/* The bar's frosted glass lives on its own layer: a blur on the nav itself would stop the menu's blur from seeing the page behind */}
+      <div aria-hidden className={`absolute inset-0 -z-10 transition-all duration-500 ${scrolled ? "bg-white/80 dark:bg-black/80 backdrop-blur-xl border-b border-black/5 dark:border-white/10" : "bg-transparent border-b border-transparent"}`} />
       <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
         <a href="#" className="flex items-center group cursor-pointer">
           <span className="text-xl md:text-2xl font-sans font-bold tracking-tighter text-black dark:text-white transition-colors duration-300">
@@ -194,9 +196,9 @@ const Navbar = () => {
             className="absolute top-full inset-x-0 max-w-7xl mx-auto px-6 pt-2 flex md:justify-end origin-top-right"
           >
             {/* Liquid glass: frosted blur, soft top highlight, hairline outline */}
-            <div className="w-full md:w-64 flex flex-col p-2 rounded-3xl bg-gradient-to-b from-white/75 to-white/45 dark:from-white/12 dark:to-white/[0.04] backdrop-blur-2xl backdrop-saturate-150 border border-black/[0.06] dark:border-white/15 inset-shadow-[0_1px_0_rgb(255_255_255/0.7)] dark:inset-shadow-[0_1px_0_rgb(255_255_255/0.15)] shadow-2xl shadow-black/15 dark:shadow-black/60">
-              <a href="#work" onClick={() => setMenuOpen(false)} className="px-4 py-3 rounded-2xl text-lg font-medium text-zinc-500 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors">Work</a>
-              <a href="#about" onClick={() => setMenuOpen(false)} className="px-4 py-3 rounded-2xl text-lg font-medium text-zinc-500 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors">About</a>
+            <div className="w-full md:w-64 flex flex-col p-2 rounded-3xl bg-gradient-to-b from-white/90 to-white/75 dark:bg-zinc-950/70 dark:from-white/12 dark:to-white/[0.04] backdrop-blur-3xl backdrop-saturate-150 border border-black/[0.06] dark:border-white/15 inset-shadow-[0_1px_0_rgb(255_255_255/0.7)] dark:inset-shadow-[0_1px_0_rgb(255_255_255/0.15)] shadow-2xl shadow-black/15 dark:shadow-black/60">
+              <a href="#work" onClick={() => setMenuOpen(false)} className="px-4 py-3 rounded-2xl text-lg font-medium text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors">Work</a>
+              <a href="#about" onClick={() => setMenuOpen(false)} className="px-4 py-3 rounded-2xl text-lg font-medium text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors">About</a>
               <a href="#contact" onClick={() => setMenuOpen(false)} className="px-4 py-3 rounded-2xl text-lg font-medium text-black dark:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors">Contact</a>
             </div>
           </motion.div>
@@ -1607,6 +1609,108 @@ const Testimonials = () => {
   );
 };
 
+const AustralianFlag = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 120 60" role="img" aria-label="Australian flag" className={className}>
+    <rect width="120" height="60" fill="#012169" />
+    <svg width="60" height="30" viewBox="0 0 60 30">
+      <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" strokeWidth="6" />
+      <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" strokeWidth="2" />
+      <path d="M30,0 v30 M0,15 h60" stroke="#fff" strokeWidth="10" />
+      <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" strokeWidth="6" />
+    </svg>
+    <g fill="#fff">
+      {/* Commonwealth Star, then the Southern Cross */}
+      <polygon points="30.00,32.14 32.48,39.85 40.05,36.98 35.57,43.73 42.54,47.86 34.47,48.56 35.58,56.59 30.00,50.72 24.42,56.59 25.53,48.56 17.46,47.86 24.43,43.73 19.95,36.98 27.52,39.85" />
+      <polygon points="90.00,45.24 91.45,49.74 95.86,48.06 93.25,52.00 97.31,54.41 92.61,54.82 93.25,59.50 90.00,56.07 86.75,59.50 87.39,54.82 82.69,54.41 86.75,52.00 84.14,48.06 88.55,49.74" />
+      <polygon points="75.00,24.35 76.45,28.85 80.86,27.17 78.25,31.11 82.31,33.52 77.61,33.93 78.25,38.61 75.00,35.18 71.75,38.61 72.39,33.93 67.69,33.52 71.75,31.11 69.14,27.17 73.55,28.85" />
+      <polygon points="90.00,3.75 91.45,8.25 95.86,6.57 93.25,10.51 97.31,12.92 92.61,13.33 93.25,18.01 90.00,14.58 86.75,18.01 87.39,13.33 82.69,12.92 86.75,10.51 84.14,6.57 88.55,8.25" />
+      <polygon points="105.18,17.02 106.63,21.52 111.04,19.84 108.43,23.78 112.49,26.19 107.79,26.60 108.43,31.28 105.18,27.85 101.93,31.28 102.57,26.60 97.87,26.19 101.93,23.78 99.32,19.84 103.73,21.52" />
+      <polygon points="96.00,33.75 96.88,36.29 99.57,36.34 97.43,37.96 98.20,40.53 96.00,39.00 93.80,40.53 94.57,37.96 92.43,36.34 95.12,36.29" />
+    </g>
+  </svg>
+);
+
+const MELBOURNE = "Australia/Melbourne";
+
+// Melbourne's wall-clock time and its gap from the visitor's own time zone
+const readMelbourneTime = (now: Date) => {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-AU", {
+      timeZone: MELBOURNE,
+      hourCycle: "h23",
+      year: "numeric", month: "numeric", day: "numeric",
+      hour: "numeric", minute: "numeric", second: "numeric",
+      timeZoneName: "short",
+    }).formatToParts(now).map((p) => [p.type, p.value])
+  );
+  const hours = Number(parts.hour);
+  const minutes = Number(parts.minute);
+  const seconds = Number(parts.second);
+  const melbourneAsUtc = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), hours, minutes, seconds);
+  const offsetMinutes = Math.round((melbourneAsUtc - now.getTime()) / 60000) + now.getTimezoneOffset();
+  const gapHours = Math.abs(offsetMinutes) / 60;
+  const gap = Number.isInteger(gapHours) ? `${gapHours}h` : `${gapHours.toFixed(1)}h`;
+
+  return {
+    hours,
+    minutes,
+    seconds,
+    hourMinute: `${hours % 12 || 12}:${String(minutes).padStart(2, "0")}`,
+    second: String(seconds).padStart(2, "0"),
+    period: hours < 12 ? "am" : "pm",
+    zone: parts.timeZoneName,
+    offset: offsetMinutes === 0 ? "Same time as you" : `${gap} ${offsetMinutes > 0 ? "ahead of" : "behind"} you`,
+  };
+};
+
+const MelbourneTime = () => {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const time = readMelbourneTime(now);
+  const hand = "absolute left-1/2 bottom-1/2 -translate-x-1/2 origin-bottom rounded-full";
+
+  return (
+    <div role="group" aria-label="Local time in Melbourne" className="flex items-center gap-4 pl-2 pr-5 py-2 rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10">
+      <div aria-hidden className="relative w-11 h-11 shrink-0 rounded-full bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10">
+        <span className="absolute left-1/2 top-[3px] -translate-x-1/2 w-[2px] h-1 rounded-full bg-zinc-300 dark:bg-zinc-600" />
+        <span className="absolute top-1/2 right-[3px] -translate-y-1/2 w-1 h-[2px] rounded-full bg-zinc-300 dark:bg-zinc-600" />
+        <span className="absolute left-1/2 bottom-[3px] -translate-x-1/2 w-[2px] h-1 rounded-full bg-zinc-300 dark:bg-zinc-600" />
+        <span className="absolute top-1/2 left-[3px] -translate-y-1/2 w-1 h-[2px] rounded-full bg-zinc-300 dark:bg-zinc-600" />
+        <span className={`${hand} w-[2px] h-[10px] bg-black dark:bg-white`} style={{ transform: `rotate(${(time.hours % 12) * 30 + time.minutes * 0.5}deg)` }} />
+        <span className={`${hand} w-[2px] h-[15px] bg-zinc-500 dark:bg-zinc-400`} style={{ transform: `rotate(${time.minutes * 6 + time.seconds * 0.1}deg)` }} />
+        <span className={`${hand} w-px h-4 bg-accent`} style={{ transform: `rotate(${time.seconds * 6}deg)` }} />
+        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[5px] h-[5px] rounded-full bg-accent" />
+      </div>
+
+      <div className="flex flex-col gap-0.5 text-left">
+        <span className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-600 dark:text-zinc-400">
+          {/* On phones the flag joins the label, since the right-hand column is hidden */}
+          <AustralianFlag className="sm:hidden w-[18px] h-[9px] rounded-[1px] ring-1 ring-black/10 dark:ring-white/10" />
+          Based in Melbourne, AU
+        </span>
+        <span className="flex items-baseline gap-2">
+          <time dateTime={now.toISOString()} className="text-xl leading-none font-heading font-light text-black dark:text-white tabular-nums">
+            {time.hourMinute}<span className="text-zinc-500 dark:text-zinc-400">:</span>{time.second} {time.period}
+          </time>
+          <span className="text-[10px] font-mono uppercase tracking-[0.1em] text-zinc-600 dark:text-zinc-400">{time.zone}</span>
+        </span>
+      </div>
+
+      <div className="hidden sm:block w-px h-8 bg-black/10 dark:bg-white/10" />
+
+      <div className="hidden sm:flex flex-col items-start gap-1">
+        <AustralianFlag className="w-[26px] h-[13px] rounded-[2px] ring-1 ring-black/10 dark:ring-white/10" />
+        <span className="text-[10px] font-mono uppercase tracking-[0.1em] text-zinc-600 dark:text-zinc-400">{time.offset}</span>
+      </div>
+    </div>
+  );
+};
+
 const Footer = () => {
   return (
     <footer id="contact" className="py-20 bg-white dark:bg-black relative overflow-hidden">
@@ -1634,8 +1738,9 @@ const Footer = () => {
             </LiquidMetalButton>
           </div>
 
-          <div className="pt-20 border-t border-black/5 dark:border-white/5 flex flex-col md:flex-row justify-between items-center gap-10">
-            <div className="flex items-center">
+          {/* Three columns keep the Melbourne clock centred whatever the side widths */}
+          <div className="pt-20 border-t border-black/5 dark:border-white/5 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] justify-items-center items-center gap-10">
+            <div className="flex items-center md:justify-self-start">
               <a href="#" className="flex items-center group cursor-pointer">
                 <span className="text-2xl font-sans font-bold tracking-tighter text-black dark:text-white transition-colors duration-300">
                   NikHannay<span className="text-accent">.</span>
@@ -1643,15 +1748,16 @@ const Footer = () => {
               </a>
             </div>
             
-            <div className="flex gap-10">
+            <MelbourneTime />
+
+            <div className="flex flex-col items-center md:items-end md:justify-self-end gap-3">
               <a href="https://www.linkedin.com/in/nik-hannay-design/" target="_blank" rel="noopener noreferrer" className="text-zinc-500 hover:text-black dark:hover:text-white transition-colors flex items-center gap-2 text-sm font-medium">
                 <Linkedin className="w-4 h-4" /> LinkedIn
               </a>
+              <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-700 uppercase tracking-[0.3em]">
+                © 2026 Nik Hannay Ltd
+              </p>
             </div>
-
-            <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-700 uppercase tracking-[0.3em]">
-              © 2026 Nik Hannay Ltd
-            </p>
           </div>
         </motion.div>
       </div>

@@ -174,6 +174,71 @@ export const PROJECTS: Project[] = [
     }
   },
   {
+    title: "Once For All: Building a design function through to exit",
+    slug: "once-for-all-design-leadership",
+    category: "Design Leadership",
+    image: "/media/ofa-prime-design-system.webp",
+    tags: ["Leadership", "Team Building", "Design Ops"],
+    preview: {
+      metrics: [
+        { value: "1 → 12", label: "Design team" },
+        { value: "5 → 1", label: "Platforms" }
+      ]
+    },
+    heroImage: "/media/ofa-crane-building.webp",
+    heroEffect: 'drift',
+    outcomesImage: "/media/ofa-cranes-skyline.webp",
+    outcomesWatermark: "Leadership",
+    outcomes: [
+      { count: 12, label: "Product designers and UX researchers, grown from one part-time designer", objective: "Build the function" },
+      { count: 50, label: "Apps moved onto a single platform in under 12 months", objective: "Move at speed" },
+      { value: "5 → 1", label: "Platforms across the UK and France consolidated into one", objective: "One platform" },
+      { value: "Prime", label: "Design system created and rolled out across the organisation", objective: "One design language" },
+      { value: "“Best in Class”", label: "How the Marketplace was assessed at the sale of the company", objective: "Platform value" }
+    ],
+    description: "Design Lead · Once For All · February 2022 to February 2024\n\nWhen I joined Once For All, design was one part-time designer. The private-equity-owned business ran similar but separate products in the UK and France, was moving from a support-led business to self-serve SaaS, and was working towards a sale on a fixed timeline.\n\nI reported to a product director, so building and leading the design function was mine to do: hiring the team, setting how we worked, and making sure design could carry a platform consolidation against the clock.",
+    details: [
+      {
+        title: "Building the team",
+        content: "I grew design from one part-time designer to a team of 12 product designers and UX researchers, with eight in the UK and three in France. Hiring both disciplines meant research was built into how we worked, not bolted on, and every major decision had evidence behind it. We also subcontracted to a designer in Ukraine, which became much harder to sustain once Russia's full-scale invasion began.",
+        visuals: [
+          { type: 'image', url: "/media/ofa-research-synthesis.webp", caption: "Placeholder image", effect: 'reveal' }
+        ]
+      },
+      {
+        title: "Global ways of working",
+        content: "With designers in two countries, alignment couldn't rely on sitting together. I brought in airfocus for enterprise roadmapping, connecting leadership priorities all the way down to individual designers' work, so everyone could see how what they did tied to the plan. I ran regular design reviews to hold one quality bar across both countries, and wrote and implemented career frameworks so every designer had a clear path to grow.",
+        visuals: [
+          { type: 'image', url: "/media/ofa-requirements-board.webp", caption: "Placeholder image", effect: 'reveal' }
+        ]
+      },
+      {
+        title: "Five platforms, one product",
+        content: "The UK and French businesses each ran similar products. Consolidating them onto one platform would improve retention and cut the support load of maintaining several, and the sale meant it had to happen fast. Across five platforms, that meant moving 50 apps onto a single platform in under 12 months.",
+        visuals: [
+          { type: 'image', url: "/media/ofa-hifi-screens.webp", caption: "Placeholder image", effect: 'float' }
+        ]
+      },
+      {
+        title: "The hard call: optimise or template",
+        content: "The biggest trade-off was between optimising each experience and building reusable templates. Redesigning every app properly would have been better for each one in isolation, but we would never have made the deadline. I chose reusable template experiences: they let the team reskin 50 apps consistently and at speed, and gave us one base to improve from once the move was done."
+      },
+      {
+        title: "Prime",
+        content: "Those templates and components became Prime, the design system I created and rolled out across the organisation. It gave every team on the consolidated platform one design language, from brand and foundations to components and patterns.",
+        visualLayout: 'stack',
+        visuals: [
+          { type: 'image', url: "/media/ofa-prime-design-system.webp", caption: "The Prime Design System site: brand, foundations, components and patterns" },
+          { type: 'image', url: "/media/ofa-prime-launch.webp", caption: "Launching Prime to the wider organisation through the Design Team hub" }
+        ]
+      },
+      {
+        title: "Through to the sale",
+        content: "I led design through to the company's sale, where the Marketplace my team launched was assessed as best in class. The full story of that launch is in the Marketplace case study."
+      }
+    ]
+  },
+  {
     title: "Once For All: Launching a construction Marketplace",
     slug: "once-for-all-marketplace",
     category: "Product Design",

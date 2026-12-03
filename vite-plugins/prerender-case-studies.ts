@@ -35,7 +35,8 @@ const renderPage = (shell: string, project: Project) => {
   const url = `${SITE_URL}/work/${project.slug}`;
   const title = `${project.title} • Nik Hannay`;
   const { byline, paragraphs } = splitDescription(project);
-  const summary = truncate(paragraphs[0] ?? byline);
+  const summary = truncate(project.summary ?? paragraphs[0] ?? byline);
+  const image = `${SITE_URL}/og/${project.slug}.jpg`;
 
   const t = escapeHtml(title);
   const d = escapeHtml(summary);
@@ -50,6 +51,10 @@ const renderPage = (shell: string, project: Project) => {
   html = replaceOnce(html, /<meta property="og:type" content="[^"]*" \/>/, `<meta property="og:type" content="article" />`, 'og:type');
   html = replaceOnce(html, /<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${t}" />`, 'twitter:title');
   html = replaceOnce(html, /<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${d}" />`, 'twitter:description');
+  // Each case study unfurls with its own 1200x630 cover (public/og/<slug>.jpg) instead of the home page card
+  html = replaceOnce(html, /<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${image}" />`, 'og:image');
+  html = replaceOnce(html, /<meta property="og:image:alt" content="[^"]*" \/>/, `<meta property="og:image:alt" content="${escapeHtml(project.title)}" />`, 'og:image:alt');
+  html = replaceOnce(html, /<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${image}" />`, 'twitter:image');
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -58,7 +63,7 @@ const renderPage = (shell: string, project: Project) => {
     headline: project.title,
     description: summary,
     url,
-    image: `${SITE_URL}${project.heroImage ?? project.image}`,
+    image,
     keywords: project.tags.join(', '),
     author: { '@type': 'Person', name: 'Nik Hannay', url: SITE_URL },
   };

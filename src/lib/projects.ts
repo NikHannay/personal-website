@@ -58,6 +58,8 @@ export interface Project {
   outcomesImage?: string;
   outcomesWatermark?: string;
   description: string;
+  // One outcome-led sentence for search results and link previews (LinkedIn, Slack)
+  summary?: string;
   details: ProjectDetail[];
   visuals?: ProjectVisual[];
   externalLink?: string;
@@ -77,6 +79,7 @@ export const PROJECTS: Project[] = [
   {
     title: "NAB: Unifying design at enterprise scale",
     slug: "nab-elevate-design-system",
+    summary: "How I led Elevate, NAB's enterprise design system: one system for 200+ designers, 50% faster sign-up and 100,000+ component reuses in year one.",
     category: "Design System",
     image: "/media/elevate-design-system.webp",
     tags: ["Design Systems", "Enterprise"],
@@ -176,6 +179,7 @@ export const PROJECTS: Project[] = [
   {
     title: "Once For All: Launching a construction Marketplace",
     slug: "once-for-all-marketplace",
+    summary: "Launching Once For All's construction Marketplace: £1B of projects procured and 14,000+ suppliers engaged through vetted procurement notices.",
     category: "Product Design",
     image: "/media/ofa-marketplace-screens.webp",
     tags: ["Marketplace", "Construction", "SaaS"],
@@ -338,6 +342,7 @@ export const PROJECTS: Project[] = [
   {
     title: "Serendata Insight",
     slug: "serendata-insight",
+    summary: "Serendata Insight: brand, website and change management platform, taken from blank page to funded launch.",
     category: "Enterprise SaaS",
     image: "/media/sd-product-ui.webp",
     tags: ["SaaS", "Branding", "Data"],
@@ -465,6 +470,7 @@ export const PROJECTS: Project[] = [
   {
     title: "McLaren: The Learning Hub",
     slug: "mclaren-learning-hub",
+    summary: "McLaren's Learning Hub: winner of Excellence in Learning and Development at the Personnel Today Awards 2018.",
     category: "Product Design",
     image: "/media/mc-cover.webp",
     tags: ["EdTech", "UX", "Mobile"],

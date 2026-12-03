@@ -79,7 +79,7 @@ const renderPage = (shell: string, project: Project) => {
     .join('\n');
   const fallback = [
     '<noscript>',
-    `      <p><a href="/">Nik Hannay • Design Leader · Head of Design Systems, NAB</a></p>`,
+    `      <p><a href="/">Nik Hannay • Head of Design Systems</a></p>`,
     `      <h1>${escapeHtml(project.title)}</h1>`,
     `      <p>${escapeHtml(byline)}</p>`,
     ...paragraphs.map((p) => `      <p>${escapeHtml(p)}</p>`),

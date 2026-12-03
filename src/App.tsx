@@ -979,7 +979,7 @@ const ProjectCard = ({ title, category, image, tags, preview, onClick, index }: 
   );
 };
 
-const SITE_TITLE = "Nik Hannay • Design Leader · Head of Design Systems, NAB";
+const SITE_TITLE = "Nik Hannay • Head of Design Systems";
 
 const projectFromPath = (path: string) => {
   const slug = path.match(/^\/work\/([^/]+)\/?$/)?.[1];

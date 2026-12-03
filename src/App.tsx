@@ -31,6 +31,7 @@ import { Fragment, useRef, useState, useEffect, createContext, useContext, type 
 import { MeshGradient } from "@paper-design/shaders-react";
 import { LiquidMetalButton } from "./components/LiquidMetalButton";
 import { ACCENTS, AccentContext, DEFAULT_ACCENT_COLORS, isAccent, readAccentColors, useAccent, type Accent, type AccentColors } from "./lib/accent";
+import { RECOGNITION } from "./lib/recognition";
 import { PROJECTS, type Project, type ProjectDetail, type ProjectVisual, type ProjectOutcome, type ProjectPreview } from "./lib/projects";
 
 // --- Theme Context ---
@@ -1014,6 +1015,42 @@ const Work =({ onProjectClick }: { onProjectClick: (_p: Project) => void }) => {
     </section>
   );
 };
+
+const RecognitionLink = ({ href, label }: { href: string; label: string }) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:gap-2.5 transition-all"
+  >
+    {label}
+    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+    <span className="sr-only">(opens in a new tab)</span>
+  </a>
+);
+
+// Talks, features and awards, newest first (data in src/lib/recognition.ts)
+const Recognition = () => (
+  <section id="recognition" className="py-24 bg-white dark:bg-black border-t border-black/5 dark:border-white/5">
+    <div className="max-w-5xl mx-auto px-6">
+      <h2 className="text-3xl md:text-5xl font-heading font-light text-black dark:text-white tracking-tight mb-12">Speaking & <span className="italic">Recognition</span></h2>
+      <ul className="divide-y divide-black/5 dark:divide-white/10 border-y border-black/5 dark:border-white/10">
+        {RECOGNITION.map((item) => (
+          <li key={item.title} className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-8 py-6 md:items-baseline">
+            <p className="md:col-span-2 text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
+              {item.year} <span className="text-accent">·</span> {item.kind}
+            </p>
+            <div className="md:col-span-7">
+              <h3 className="text-lg font-medium text-black dark:text-white">{item.title} <span className="text-zinc-500 font-normal">· {item.role}</span></h3>
+              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-1">{item.description}</p>
+            </div>
+            {item.link && <div className="md:col-span-3 md:text-right"><RecognitionLink {...item.link} /></div>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+);
 
 const Experience = () => {
   return (
@@ -2078,12 +2115,15 @@ const ProjectModal = ({ project, onClose }: { project: Project | null, onClose: 
               <div>
                 
                 {project.pullQuote && (
-                  <div className="mb-20 p-8 md:p-12 bg-black/[0.02] dark:bg-white/[0.02] rounded-3xl border-l-4 border-accent relative italic">
-                    <Quote className="absolute top-6 left-6 w-8 h-8 opacity-5" />
-                    <p className="text-xl md:text-2xl font-heading font-light text-black dark:text-white leading-snug">
+                  <figure className="mb-20 p-8 md:p-12 bg-black/[0.02] dark:bg-white/[0.02] rounded-3xl border-l-4 border-accent relative">
+                    <Quote className="absolute top-6 left-6 w-8 h-8 opacity-5" aria-hidden="true" />
+                    <blockquote className="text-xl md:text-2xl font-heading font-light italic text-black dark:text-white leading-snug">
                       "{project.pullQuote}"
-                    </p>
-                  </div>
+                    </blockquote>
+                    {project.pullQuoteSource && (
+                      <figcaption className="mt-6 text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">— {project.pullQuoteSource}</figcaption>
+                    )}
+                  </figure>
                 )}
                 
                 <div className="flex flex-col gap-12 mb-20">
@@ -2272,6 +2312,7 @@ export default function App() {
             <FeatureSection />
             <Work onProjectClick={openProject} />
             <Experience />
+            <Recognition />
             <Testimonials />
           </main>
           <Footer />

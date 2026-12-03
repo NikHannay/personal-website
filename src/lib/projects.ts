@@ -62,6 +62,8 @@ export interface Project {
   visuals?: ProjectVisual[];
   externalLink?: string;
   pullQuote?: string;
+  // Who said it, shown under the quote
+  pullQuoteSource?: string;
   attribution?: {
     text: string;
     link: string;
@@ -164,6 +166,7 @@ export const PROJECTS: Project[] = [
       }
     ],
     pullQuote: "Figma provides us with a single canvas for collaboration, ensuring design intent is communicated accurately and enhancing the quality of our handover experience. It also enables us to visually showcase the value design provides to the broader business.",
+    pullQuoteSource: "Nik Hannay, in Figma's customer story",
     attribution: {
       text: "This work was featured by Figma as a customer story.",
       link: "https://www.figma.com/customers/design-once-reuse-everywhere-how-nab-unified-design-at-enterprise-scale-with-figma/",

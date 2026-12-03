@@ -44,15 +44,4 @@ export const RECOGNITION: RecognitionItem[] = [
       href: "https://www.figma.com/customers/design-once-reuse-everywhere-how-nab-unified-design-at-enterprise-scale-with-figma/",
     },
   },
-  {
-    year: 2018,
-    kind: "Award",
-    role: "Winner",
-    title: "Personnel Today Awards",
-    description: "Excellence in Learning and Development, for the McLaren Learning Hub.",
-    link: {
-      label: "Read the write-up",
-      href: "https://www.personneltoday.com/hr/personnel-today-awards-2018-excellence-in-learning-and-development/",
-    },
-  },
 ];

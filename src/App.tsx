@@ -101,15 +101,17 @@ const Navbar = () => {
           <span className="relative shrink-0 rounded-full p-0.5 bg-accent/50">
             <span aria-hidden className="avatar-sweep absolute inset-0 rounded-full blur-md opacity-0 group-hover:opacity-80 group-focus-visible:opacity-80 transition-opacity duration-500" />
             <span aria-hidden className="avatar-sweep absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-500" />
-            <img src="/media/nik-hannay.jpg" alt="" className="relative block w-8 h-8 md:w-9 md:h-9 rounded-full object-cover border-2 border-white dark:border-black" />
+            <img src="/media/nik-hannay.jpg" alt="" className="relative block w-10 h-10 md:w-9 md:h-9 rounded-full object-cover border-2 border-white dark:border-black" />
           </span>
           <span className="text-xl md:text-2xl font-sans font-bold tracking-tighter text-black dark:text-white transition-colors duration-300">
             NikHannay<span className="text-accent">.</span>
           </span>
         </a>
         
-        <div className="flex items-center gap-2 md:gap-4">
-          <ThemeSwatches />
+        <div className="flex items-center gap-4">
+          <div className="hidden md:block">
+            <ThemeSwatches />
+          </div>
 
           <button 
             onClick={(e) => revealThemeChange(e.currentTarget, toggleTheme)}
@@ -129,29 +131,29 @@ const Navbar = () => {
             </div>
           </button>
 
-          <button 
-            onClick={(e) => revealThemeChange(e.currentTarget, toggleTheme)}
-            className="relative flex md:hidden items-center w-10 h-5 rounded-full bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 transition-colors group overflow-hidden"
-            aria-label="Toggle theme"
-          >
-            <motion.div 
-              className="absolute w-3 h-3 rounded-full bg-black dark:bg-white shadow-sm flex items-center justify-center z-10"
-              animate={{ x: theme === 'dark' ? 22 : 4 }}
-              transition={{ type: "spring", stiffness: 500, damping: 30 }}
+          {/* Mobile: one frosted pill holds the accent, mode and menu buttons. From md up the pill
+              dissolves (display: contents) and only the menu button stays, beside the full controls. */}
+          <div className="flex items-center h-11 px-1 rounded-full bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 inset-shadow-[0_1px_0_rgb(255_255_255/0.7)] dark:inset-shadow-[0_1px_0_rgb(255_255_255/0.15)] md:contents">
+            <AccentCycleButton />
+            <span aria-hidden className="w-px h-[18px] bg-black/10 dark:bg-white/15 md:hidden" />
+            <button
+              onClick={(e) => revealThemeChange(e.currentTarget, toggleTheme)}
+              className="flex md:hidden items-center justify-center w-9 h-9 rounded-full text-black dark:text-white"
+              aria-label={theme === 'dark' ? "Switch to light mode" : "Switch to dark mode"}
             >
-              {theme === 'dark' ? <Moon01 className="w-2 h-2 text-black" /> : <Sun className="w-2 h-2 text-white" />}
-            </motion.div>
-          </button>
-
-          <button 
-            className="text-black dark:text-white p-2"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            aria-controls="site-menu"
-          >
-            {menuOpen ? <XClose /> : <Menu01 />}
-          </button>
+              {theme === 'dark' ? <Moon01 className="w-[18px] h-[18px]" /> : <Sun className="w-[18px] h-[18px]" />}
+            </button>
+            <span aria-hidden className="w-px h-[18px] bg-black/10 dark:bg-white/15 md:hidden" />
+            <button 
+              className="flex items-center justify-center w-9 h-9 md:w-auto md:h-auto md:p-2 rounded-full text-black dark:text-white"
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="site-menu"
+            >
+              {menuOpen ? <XClose className="w-5 h-5 md:w-6 md:h-6" /> : <Menu01 className="w-5 h-5 md:w-6 md:h-6" />}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -253,6 +255,25 @@ const ThemeSwatches = () => {
         </button>
       ))}
     </div>
+  );
+};
+
+// Mobile stand-in for the swatch row: shows the current accent and steps to the next on each tap
+const AccentCycleButton = () => {
+  const { accent, setAccent } = useAccent();
+  const index = ACCENTS.findIndex((a) => a.id === accent);
+  const current = ACCENTS[index];
+  const next = ACCENTS[(index + 1) % ACCENTS.length];
+
+  return (
+    <button
+      type="button"
+      onClick={(e) => revealThemeChange(e.currentTarget, () => setAccent(next.id))}
+      className="group flex md:hidden items-center justify-center w-9 h-9 rounded-full"
+      aria-label={`Accent colour: ${current.label}. Change to ${next.label}`}
+    >
+      <span className={`w-[18px] h-[18px] rounded-full ring-1 ring-inset ring-black/15 dark:ring-white/25 inset-shadow-sm inset-shadow-black/25 ${current.swatch}`} />
+    </button>
   );
 };
 

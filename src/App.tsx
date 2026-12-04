@@ -539,7 +539,7 @@ const Hero = () => {
           </motion.h1>
           
           <p className="text-xl text-zinc-600 dark:text-zinc-400 max-w-3xl mx-auto mb-14 leading-relaxed tracking-[-0.25px] font-light">
-            I operate at the intersection of <span className="text-black dark:text-white font-normal">product, systems, and AI</span>. Helping companies move faster, scale smarter and turn complexity into competitive advantage.
+            As Head of Design Systems at NAB, I lead a team across design, engineering, content, design ops and AI. We run Elevate like a product company: the platform powering digital experiences at a bank of 8.5M+ customers, across channels and brands.
           </p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-8">

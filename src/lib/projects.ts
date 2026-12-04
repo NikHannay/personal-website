@@ -79,7 +79,7 @@ export const PROJECTS: Project[] = [
   {
     title: "NAB: Unifying design at enterprise scale",
     slug: "nab-elevate-design-system",
-    summary: "How I led Elevate, NAB's enterprise design system: one system for 200+ designers, 50% faster sign-up and 100,000+ component reuses in year one.",
+    summary: "How I led Elevate, NAB's enterprise design system: one system for 150+ designers, 50% faster sign-up and 100,000+ component reuses in year one.",
     category: "Design System",
     image: "/media/elevate-design-system.webp",
     tags: ["Design Systems", "Enterprise"],
@@ -146,7 +146,7 @@ export const PROJECTS: Project[] = [
       },
       { 
         title: "Outcomes", 
-        content: "The redesigned onboarding experience delivered measurable results for customers and teams alike. Sign-up time dropped by 50%. Form fields were reduced by 70%, removing friction at the most critical point in the customer relationship. In the first year, Elevate's libraries were used over 100,000 times across NAB: each reuse a designer-day redirected toward harder, more valuable problems. Over 200 designers now work from a single system.",
+        content: "The redesigned onboarding experience delivered measurable results for customers and teams alike. Sign-up time dropped by 50%. Form fields were reduced by 70%, removing friction at the most critical point in the customer relationship. In the first year, Elevate's libraries were used over 100,000 times across NAB: each reuse a designer-day redirected toward harder, more valuable problems. More than 150 designers now work from a single system.",
         visuals: [
           {
             type: 'video',

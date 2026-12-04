@@ -527,6 +527,9 @@ const Hero = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
+          <p className="text-xs font-mono uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400 mb-6">
+            Head of Design Systems · NAB
+          </p>
           <motion.h1
             aria-label="Systems Thinker. Design Leader."
             initial={reduceMotion ? false : "hidden"}
@@ -538,8 +541,8 @@ const Hero = () => {
             <span aria-hidden="true" className="block text-accent italic"><RevealText text="Design Leader." /></span>
           </motion.h1>
           
-          <p className="text-xl text-zinc-600 dark:text-zinc-400 max-w-3xl mx-auto mb-14 leading-relaxed tracking-[-0.25px] font-light">
-            I operate at the intersection of <span className="text-black dark:text-white font-normal">product, systems, and AI</span>. Helping companies move faster, scale smarter and turn complexity into competitive advantage.
+          <p className="text-xl text-zinc-600 dark:text-zinc-400 max-w-3xl mx-auto mb-14 leading-relaxed tracking-[-0.25px] font-light text-balance">
+            I run design systems <span className="text-black dark:text-white font-normal">like a product company</span>. My team of 17 across design, engineering, content and AI builds Elevate, NAB&rsquo;s enterprise platform for millions of customers.
           </p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-8">
@@ -1100,18 +1103,22 @@ const Experience = () => {
               </div>
             </div>
             
-            <div className="mt-20 grid grid-cols-2 sm:grid-cols-3 gap-12">
+            <div className="mt-20 grid grid-cols-2 gap-x-12 gap-y-10">
+              <div>
+                <p className="text-5xl font-heading font-light text-black dark:text-white mb-2">17</p>
+                <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Multidisciplinary team</p>
+              </div>
+              <div>
+                <p className="text-5xl font-heading font-light text-black dark:text-white mb-2">150+</p>
+                <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Designers on Elevate</p>
+              </div>
+              <div>
+                <p className="text-5xl font-heading font-light text-black dark:text-white mb-2">100k+</p>
+                <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Component reuses in year one</p>
+              </div>
               <div>
                 <p className="text-5xl font-heading font-light text-black dark:text-white mb-2">15+</p>
-                <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Years of Craft</p>
-              </div>
-              <div>
-                <p className="text-5xl font-heading font-light text-black dark:text-white mb-2">50+</p>
-                <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Products Shipped</p>
-              </div>
-              <div>
-                <p className="text-5xl font-heading font-light text-black dark:text-white mb-2">7</p>
-                <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">International Awards</p>
+                <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Years in design</p>
               </div>
             </div>
           </div>

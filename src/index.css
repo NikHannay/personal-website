@@ -139,6 +139,90 @@
   to { background-position: -300% 0; }
 }
 
+/* Theme switch reveals: src/lib/themeReveal.ts picks one and sets where the control is.
+   Each effect animates the new page in over the old one, which holds still. */
+@property --reveal-progress {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --reveal-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+:root[data-reveal]::view-transition {
+  pointer-events: none;
+}
+/* Colour transitions would otherwise play again inside the revealed page */
+:root[data-reveal],
+:root[data-reveal] * {
+  transition: none !important;
+}
+:root[data-reveal]::view-transition-old(root),
+:root[data-reveal]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Focus: the old page softens slightly as the new one fades up sharp over it */
+:root[data-reveal="focus"]::view-transition-old(root) {
+  animation: reveal-defocus 0.5s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+:root[data-reveal="focus"]::view-transition-new(root) {
+  animation: reveal-focus 0.5s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+@keyframes reveal-defocus {
+  to { filter: blur(6px); }
+}
+@keyframes reveal-focus {
+  from { opacity: 0; filter: blur(6px); }
+}
+
+/* Feather: a wide, soft-edged diagonal wipe away from the control */
+:root[data-reveal="feather"]::view-transition-new(root) {
+  mask-image: linear-gradient(var(--reveal-direction), #000 calc(var(--reveal-progress) - 60%), transparent var(--reveal-progress));
+  animation: reveal-sweep 0.8s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes reveal-sweep {
+  from { --reveal-progress: 0%; }
+  to { --reveal-progress: 160%; }
+}
+
+/* Ripple: a circle with a very wide feathered rim spreading from the control */
+:root[data-reveal="ripple"]::view-transition-new(root) {
+  mask-image: radial-gradient(circle at var(--reveal-x) var(--reveal-y), #000 calc(var(--reveal-radius) - 400px), transparent var(--reveal-radius));
+  animation: reveal-ripple 0.9s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+@keyframes reveal-ripple {
+  from { --reveal-radius: 0px; }
+  to { --reveal-radius: calc(var(--reveal-cover) + 400px); }
+}
+
+/* Blinds: fine, soft-edged slats fill in from the top of each band */
+:root[data-reveal="blinds"]::view-transition-new(root) {
+  mask-image: linear-gradient(to bottom, #000 calc(var(--reveal-progress) - 60%), transparent var(--reveal-progress));
+  mask-size: 100% 6vh;
+  mask-repeat: repeat;
+  animation: reveal-blinds 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes reveal-blinds {
+  from { --reveal-progress: 0%; }
+  to { --reveal-progress: 160%; }
+}
+
+/* Nav avatar hover: an accent sweep circling the stroke, only spinning while hovered */
+.avatar-sweep {
+  background: conic-gradient(from 0deg, transparent 0deg, var(--accent-tint) 70deg, var(--accent) 150deg, transparent 230deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .group:hover .avatar-sweep,
+  .group:focus-visible .avatar-sweep { animation: avatar-spin 2.4s linear infinite; }
+}
+@keyframes avatar-spin {
+  to { transform: rotate(1turn); }
+}
+
 /* Case study logo strip: two copies side by side, sliding one copy's width */
 @media (prefers-reduced-motion: no-preference) {
   .logo-marquee { animation: logo-marquee 40s linear infinite; }

@@ -30,7 +30,9 @@ import { Fragment, useRef, useState, useEffect, createContext, useContext, type 
 
 import { MeshGradient } from "@paper-design/shaders-react";
 import { LiquidMetalButton } from "./components/LiquidMetalButton";
+import { ThemeRevealPicker } from "./components/ThemeRevealPicker";
 import { ACCENTS, AccentContext, DEFAULT_ACCENT_COLORS, isAccent, readAccentColors, useAccent, type Accent, type AccentColors } from "./lib/accent";
+import { revealThemeChange } from "./lib/themeReveal";
 import { RECOGNITION } from "./lib/recognition";
 import { PROJECTS, type Project, type ProjectDetail, type ProjectVisual, type ProjectOutcome, type ProjectPreview } from "./lib/projects";
 
@@ -94,7 +96,13 @@ const Navbar = () => {
       {/* The bar's frosted glass lives on its own layer: a blur on the nav itself would stop the menu's blur from seeing the page behind */}
       <div aria-hidden className={`absolute inset-0 -z-10 transition-all duration-500 ${scrolled ? "bg-white/80 dark:bg-black/80 backdrop-blur-xl border-b border-black/5 dark:border-white/10" : "bg-transparent border-b border-transparent"}`} />
       <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
-        <a href="#" className="flex items-center group cursor-pointer">
+        <a href="#" className="flex items-center gap-3 group cursor-pointer">
+          {/* Permanent accent stroke; on hover a sweep spins around it with a soft glow behind */}
+          <span className="relative shrink-0 rounded-full p-0.5 bg-accent/50">
+            <span aria-hidden className="avatar-sweep absolute inset-0 rounded-full blur-md opacity-0 group-hover:opacity-80 group-focus-visible:opacity-80 transition-opacity duration-500" />
+            <span aria-hidden className="avatar-sweep absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-500" />
+            <img src="/media/nik-hannay.jpg" alt="" className="relative block w-8 h-8 md:w-9 md:h-9 rounded-full object-cover border-2 border-white dark:border-black" />
+          </span>
           <span className="text-xl md:text-2xl font-sans font-bold tracking-tighter text-black dark:text-white transition-colors duration-300">
             NikHannay<span className="text-accent">.</span>
           </span>
@@ -104,7 +112,7 @@ const Navbar = () => {
           <ThemeSwatches />
 
           <button 
-            onClick={toggleTheme}
+            onClick={(e) => revealThemeChange(e.currentTarget, toggleTheme)}
             className="relative hidden md:flex items-center w-11 h-6 rounded-full bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 transition-colors group overflow-hidden"
             aria-label="Toggle theme"
           >
@@ -122,7 +130,7 @@ const Navbar = () => {
           </button>
 
           <button 
-            onClick={toggleTheme}
+            onClick={(e) => revealThemeChange(e.currentTarget, toggleTheme)}
             className="relative flex md:hidden items-center w-10 h-5 rounded-full bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 transition-colors group overflow-hidden"
             aria-label="Toggle theme"
           >
@@ -238,7 +246,7 @@ const ThemeSwatches = () => {
           role="radio"
           aria-checked={accent === id}
           aria-label={label}
-          onClick={() => setAccent(id)}
+          onClick={(e) => accent !== id && revealThemeChange(e.currentTarget, () => setAccent(id))}
           className={`group w-6 h-6 rounded-full border-[1.5px] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-400 ${accent === id ? 'border-black dark:border-white' : 'border-transparent'}`}
         >
           <span className={`w-4 h-4 rounded-full ring-1 ring-inset ring-black/15 dark:ring-white/25 inset-shadow-sm inset-shadow-black/25 ${swatch}`} />
@@ -999,7 +1007,7 @@ const Work =({ onProjectClick }: { onProjectClick: (_p: Project) => void }) => {
           className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-12"
         >
           <div className="max-w-2xl">
-            <h2 className="text-5xl md:text-7xl font-heading font-light text-black dark:text-white mb-8 tracking-tight">Selected <br /><span className="text-accent italic">Artefacts</span></h2>
+            <h2 className="text-5xl md:text-7xl font-heading font-light text-black dark:text-white mb-8 tracking-tight">Selected <br /><span className="text-accent italic">Work</span></h2>
             <p className="text-zinc-500 text-lg leading-relaxed">
               A curated selection of work showcasing Enterprise SaaS products, scalable design systems, branding and strategic product thinking.
             </p>
@@ -2307,6 +2315,7 @@ export default function App() {
             screen readers, so the case study's own heading is the page's only h1 */}
         <div className="contents" inert={!!selectedProject}>
           <Navbar />
+          <ThemeRevealPicker />
           <main>
             <Hero />
             <FeatureSection />

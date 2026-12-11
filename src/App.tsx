@@ -84,17 +84,30 @@ const LazyVideo = ({ src, poster }: { src: string; poster?: string }) => {
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
+  const [scrollingDown, setScrollingDown] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
 
+  // The bar fades away while reading down the page and returns as soon as the reader scrolls back up.
+  // Small movements are ignored so trackpad jitter doesn't make it flicker.
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", handleScroll);
+    let lastY = window.scrollY;
+    const handleScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 50);
+      if (Math.abs(y - lastY) < 8) return;
+      setScrollingDown(y > lastY && y > 120);
+      lastY = y;
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Stays put while its menu is open or a keyboard user is inside it (focus-within)
+  const concealed = scrollingDown && !menuOpen;
+
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "py-3" : "py-6"}`}>
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "py-3" : "py-6"} ${concealed ? "opacity-0 -translate-y-3 pointer-events-none focus-within:opacity-100 focus-within:translate-y-0 focus-within:pointer-events-auto" : "opacity-100 translate-y-0"}`}>
       {/* The bar's frosted glass lives on its own layer: a blur on the nav itself would stop the menu's blur from seeing the page behind */}
       <div aria-hidden className={`absolute inset-0 -z-10 transition-all duration-500 ${scrolled ? "bg-white/80 dark:bg-black/80 backdrop-blur-xl border-b border-black/5 dark:border-white/10" : "bg-transparent border-b border-transparent"}`} />
       <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">

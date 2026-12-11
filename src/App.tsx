@@ -29,6 +29,8 @@ import { Linkedin, Quote } from "lucide-react";
 import { Fragment, useRef, useState, useEffect, createContext, useContext, type MouseEvent as ReactMouseEvent, type RefObject } from "react";
 
 import { MeshGradient } from "@paper-design/shaders-react";
+import { DistortionWave, type DistortionWaveHandle } from "distortion-waves";
+import { ThinkingOrb } from "thinking-orbs";
 import { LiquidMetalButton } from "./components/LiquidMetalButton";
 import { ThemeRevealPicker } from "./components/ThemeRevealPicker";
 import { ACCENTS, AccentContext, DEFAULT_ACCENT_COLORS, isAccent, readAccentColors, useAccent, type Accent, type AccentColors } from "./lib/accent";
@@ -313,33 +315,11 @@ const CURSOR_SEQUENCE: [CursorMode, number][] = [
 ];
 
 // Starburst in the spirit of Claude's thinking indicator, drawn in the site accent
-const ThinkingSpark = () => (
-  <motion.svg
-    viewBox="-12 -12 24 24"
-    className="w-7 h-7 text-accent"
-    animate={{ rotate: 360, scale: [1, 0.8, 1] }}
-    transition={{ rotate: { duration: 6, repeat: Infinity, ease: "linear" }, scale: { duration: 1.2, repeat: Infinity, ease: "easeInOut" } }}
-  >
-    {Array.from({ length: 12 }, (_, i) => (
-      <line
-        key={i}
-        x1="0"
-        y1={-3}
-        x2="0"
-        y2={i % 2 ? -8 : -11}
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        transform={`rotate(${i * 30})`}
-      />
-    ))}
-  </motion.svg>
-);
-
 // The accent glow, ripples and cursor that follow the pointer around a section.
 // Touch screens have no hover, so it rests at `rest` (fractions of the section) until a finger moves it.
 const CursorEffect = ({ containerRef, rest, className = "" }: { containerRef: RefObject<HTMLElement | null>; rest: { x: number; y: number }; className?: string }) => {
   const { theme } = useTheme();
+  const { colors: accentColors } = useAccent();
   const reduceMotion = useReducedMotion();
   const [cursorMode, setCursorMode] = useState<CursorMode>("pulse");
   // Ripples only animate while the section is near the viewport
@@ -493,9 +473,10 @@ const CursorEffect = ({ containerRef, rest, className = "" }: { containerRef: Re
             exit={{ opacity: 0, scale: 0.6 }}
             transition={{ type: "spring", stiffness: 400, damping: 24 }}
             className="absolute flex items-center gap-2"
-            style={{ x: springX, y: springY, left: -14, top: -14 }}
+            style={{ x: springX, y: springY, left: -16, top: -16 }}
           >
-            <ThinkingSpark />
+            {/* Thinking orb (libraries.dev/orbs), tinted with the accent */}
+            <ThinkingOrb state="composing" size={32} theme={theme === "dark" ? "dark" : "light"} color={accentColors.accent} aria-label="Thinking" />
             <motion.span
               className="text-sm font-medium bg-[linear-gradient(90deg,var(--color-zinc-400)_0%,var(--color-zinc-800)_50%,var(--color-zinc-400)_100%)] dark:bg-[linear-gradient(90deg,var(--color-zinc-500)_0%,var(--color-zinc-100)_50%,var(--color-zinc-500)_100%)] bg-[length:200%_100%] bg-clip-text text-transparent"
               animate={{ backgroundPosition: ["100% 0%", "-100% 0%"] }}
@@ -753,6 +734,14 @@ const FeatureSection = () => {
   );
 };
 
+// Hover wave on the case study images (libraries.dev/waves): a ring from where the pointer arrives,
+// in the library's colourful palette. The ring keeps the lens of its signature vertical wave
+// (chromatic aberration, a stronger swell) but runs faster to suit a card (~2.2s until the edges clear).
+const CARD_WAVE_STYLE = {
+  anticipation: 0.2, travel: 1.6, rimFade: 1.6, particleLife: 1.8, hairlineFade: 1.4,
+  aberration: 0.78, strength: 0.92, rimStrength: 0.82, amplitude: 30, swell: 20,
+};
+
 const ProjectCard = ({ title, category, image, tags, preview, onClick, index }: { title: string, category: string, image: string, tags: string[], preview?: ProjectPreview, onClick: () => void, index: number }) => {
   const isLeft = index % 2 === 0;
   const cardRef = useRef(null);
@@ -765,11 +754,17 @@ const ProjectCard = ({ title, category, image, tags, preview, onClick, index }: 
   const [overImage, setOverImage] = useState(false);
   const [inView, setInView] = useState(false);
   const [settled, setSettled] = useState(false);
+  const waveRef = useRef<DistortionWaveHandle>(null);
+  // The wave bends a still picture of the image, so the image holds still until it clears
+  const [waveClear, setWaveClear] = useState(true);
 
   // Touch screens have no hover, so the preview plays while the card is in view
   const active = canHover ? hovered : inView;
+  const waveOn = canHover && !reduceMotion;
+  const mediaFree = !waveOn || waveClear;
   const playVideo = Boolean(preview?.video) && !reduceMotion;
-  const panImage = settled && !preview?.video && !reduceMotion;
+  const videoReady = settled && mediaFree;
+  const panImage = settled && mediaFree && !preview?.video && !reduceMotion;
 
   // Pointer position over the image (0–1) drives the tilt; the pill trails the pointer
   const pointerX = useMotionValue(0.5);
@@ -816,7 +811,7 @@ const ProjectCard = ({ title, category, image, tags, preview, onClick, index }: 
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !playVideo) return;
-    if (!settled) {
+    if (!videoReady) {
       video.pause();
       return;
     }
@@ -830,7 +825,7 @@ const ProjectCard = ({ title, category, image, tags, preview, onClick, index }: 
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [settled, playVideo, progress]);
+  }, [videoReady, playVideo, progress]);
 
   const trackPointer = (e: ReactMouseEvent<HTMLDivElement>, jump = false) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -847,6 +842,16 @@ const ProjectCard = ({ title, category, image, tags, preview, onClick, index }: 
       pillX.set(pill.x);
       pillY.set(pill.y);
     }
+  };
+
+  const playWave = (e: ReactMouseEvent<HTMLDivElement>) => {
+    const frame = frameRef.current;
+    if (!waveOn || !frame) return;
+    const rect = frame.getBoundingClientRect();
+    const x = Math.min(Math.max(e.clientX - rect.left, 0), rect.width);
+    const y = Math.min(Math.max(e.clientY - rect.top, 0), rect.height);
+    setWaveClear(false);
+    waveRef.current?.play({ source: { x: x - 12, y: y - 12, w: 24, h: 24 }, focus: { x, y } });
   };
 
   const { scrollYProgress } = useScroll({
@@ -866,35 +871,14 @@ const ProjectCard = ({ title, category, image, tags, preview, onClick, index }: 
   const y = useTransform(scrollProgress, [0, 1], [100, 0], ease);
   const opacity = useTransform(scrollProgress, [0, 0.4], [0, 1]);
 
-  return (
-    // Unmoved wrapper, so the scroll is measured from the card's resting position
-    <div ref={cardRef}>
-    <motion.div
-      style={fan ? { x, opacity, scale, rotate, y } : undefined}
-      className="will-change-transform"
-    >
-    {/* The hover lift lives on its own layer so it never fights the scroll transforms */}
-    <motion.div
-      whileHover={isMobile || reduceMotion ? undefined : { y: -12, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } }}
-      className="group cursor-pointer"
-      onClick={onClick}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-    <motion.div
-      ref={frameRef}
-      onMouseEnter={(e) => { trackPointer(e, true); setOverImage(true); }}
-      onMouseMove={(e) => trackPointer(e)}
-      onMouseLeave={() => { pointerX.set(0.5); pointerY.set(0.5); setOverImage(false); }}
-      style={canHover && !reduceMotion ? { rotateX: tiltX, rotateY: tiltY, transformPerspective: 1000 } : undefined}
-      className={`relative aspect-[16/10] rounded-2xl overflow-hidden border bg-zinc-100 dark:bg-zinc-900 mb-6 transition-[border-color,box-shadow] duration-700 ${active ? "border-accent/30 shadow-[0_32px_64px_-24px_color-mix(in_oklab,var(--accent)_30%,transparent)]" : "border-black/5 dark:border-white/10 shadow-sm"}`}
-    >
+  const media = (
+    <>
       <motion.img
         src={image}
         alt={title}
         loading="lazy"
         initial={false}
-        animate={panImage ? { scale: [1.05, 1.12], x: ["0%", "-3%"] } : { scale: active && !reduceMotion ? 1.05 : 1, x: "0%" }}
+        animate={panImage ? { scale: [null, 1.12], x: ["0%", "-3%"] } : { scale: active && mediaFree && !reduceMotion ? 1.05 : 1, x: "0%" }}
         transition={panImage ? { duration: 8, ease: "easeInOut", repeat: Infinity, repeatType: "mirror" } : { duration: 1, ease: [0.16, 1, 0.3, 1] }}
         className="w-full h-full object-cover"
         referrerPolicy="no-referrer"
@@ -910,13 +894,53 @@ const ProjectCard = ({ title, category, image, tags, preview, onClick, index }: 
           playsInline
           preload="none"
           initial={false}
-          animate={{ opacity: settled ? 1 : 0 }}
+          animate={{ opacity: videoReady ? 1 : 0 }}
           transition={{ duration: 0.6, ease: "easeInOut" }}
           className="absolute inset-0 w-full h-full object-cover scale-105 pointer-events-none"
         />
       )}
-      {/* One accent light sweep as the card lifts, like light catching a print */}
-      {!reduceMotion && (
+    </>
+  );
+
+  return (
+    // Unmoved wrapper, so the scroll is measured from the card's resting position
+    <div ref={cardRef}>
+    <motion.div
+      style={fan ? { x, opacity, scale, rotate, y } : undefined}
+      className="will-change-transform"
+    >
+    {/* The hover lift lives on its own layer so it never fights the scroll transforms */}
+    <motion.div
+      whileHover={isMobile || reduceMotion ? undefined : { y: -12, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } }}
+      className="group cursor-pointer"
+      onClick={onClick}
+      onMouseEnter={(e) => { setHovered(true); playWave(e); }}
+      onMouseLeave={() => setHovered(false)}
+    >
+    <motion.div
+      ref={frameRef}
+      onMouseEnter={(e) => { trackPointer(e, true); setOverImage(true); }}
+      onMouseMove={(e) => trackPointer(e)}
+      onMouseLeave={() => { pointerX.set(0.5); pointerY.set(0.5); setOverImage(false); }}
+      style={canHover && !reduceMotion ? { rotateX: tiltX, rotateY: tiltY, transformPerspective: 1000 } : undefined}
+      className={`relative aspect-[16/10] rounded-2xl overflow-hidden border bg-zinc-100 dark:bg-zinc-900 mb-6 transition-[border-color,box-shadow] duration-700 ${active ? "border-accent/30 shadow-[0_32px_64px_-24px_color-mix(in_oklab,var(--accent)_30%,transparent)]" : "border-black/5 dark:border-white/10 shadow-sm"}`}
+    >
+      {waveOn ? (
+        <DistortionWave
+          ref={waveRef}
+          type="center"
+          palette="colorful"
+          cornerRadius={16}
+          live={false}
+          waveStyle={CARD_WAVE_STYLE}
+          onFinish={() => setWaveClear(true)}
+          className="absolute inset-0"
+        >
+          {media}
+        </DistortionWave>
+      ) : media}
+      {/* One accent light sweep as the card lifts, like light catching a print (touch screens; hover gets the wave) */}
+      {!reduceMotion && !waveOn && (
         <motion.div
           aria-hidden
           initial={false}
